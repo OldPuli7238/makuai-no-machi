@@ -112,7 +112,7 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .reader-tools{display:flex; justify-content:center; gap:.6rem; flex-wrap:wrap; margin:1rem 0}
 .reader-tools .btn{color:#7a5f24; padding:.3rem 1rem; font-size:.88rem}
 .reader-tools .btn.on{background:var(--gold); color:#fff}
-.reader-viewport{position:relative; height:min(68vh,640px); overflow:hidden; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold)}
+.reader-viewport{position:relative; margin:0 auto; height:min(68vh,640px); overflow:hidden; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold)}
 .reader-text{height:100%; padding:1.6rem 0; transition:transform .35s ease}
 .reader-text p{margin:0 0 1em; text-indent:1em; line-height:2.05}
 .reader-text p.dialogue,.reader-text p.center{text-indent:0}
@@ -182,6 +182,7 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .audio-row{display:flex; align-items:center; gap:.7rem; margin-top:.55rem}
 .audio-label{letter-spacing:.3em; color:var(--gold-light); min-width:3.6em}
 .audio-track{margin:.15rem 0 0; font-size:.8rem; color:var(--paper2); letter-spacing:.06em}
+.audio-select{width:100%; margin-top:.55rem; padding:.35rem .5rem; background:var(--navy2); color:var(--paper); border:1px solid rgba(185,151,79,.6); font-family:inherit; font-size:.85rem}
 .audio-vol-label{letter-spacing:.2em; font-size:.82rem; color:var(--paper2); min-width:3.6em}
 .audio-sep{border-top:1px solid rgba(185,151,79,.35); margin:.9rem 0 .2rem}
 .audio-ambients{display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.55rem}
