@@ -278,6 +278,10 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
         <div class="tap-zone left" id="tap-next" title="次へ"></div>
         <div class="tap-zone right" id="tap-prev" title="前へ"></div>
         <div class="reader-text fs-medium" id="reader-text">
+          <div class="reader-titlepage" id="reader-titlepage">
+            <span class="reader-titlepage-title">${esc(title)}</span>
+            <span class="reader-titlepage-pair">${esc(pair)}</span>
+          </div>
           ${paragraphs.map(paragraphHtml).join("")}
         </div>
       </div>
@@ -291,32 +295,100 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
 
   const viewport = document.getElementById("viewport");
   const text = document.getElementById("reader-text");
-  let page = 0, pages = 1, step = 0;
+  let page = 0, pages = 1;
+  // 実測したページ割りの結果。offsets[i] は i ページ目の先頭行の
+  // スロット右端を viewport 右端に合わせるための translateX 量、
+  // masks[i] は左端の余り幅（次ページの行が覗かないよう紙色で覆う幅）。
+  // viewport 自体は常に全幅で、右側は狭めない。
+  let pageOffsets = [0], pageMasks = [0];
+
+  // 全段落の各行（縦書きでは各列）の矩形を Range で実測し、
+  // 右端の x 座標で列ごとに束ねる。座標は text 要素の右端基準
+  // （左方向が負）で取るので、現在の transform の影響を受けない。
+  function measureColumns() {
+    const textRight = text.getBoundingClientRect().right;
+    const rects = [];
+    const range = document.createRange();
+    for (const p of text.querySelectorAll("p")) {
+      if (!p.textContent) continue;
+      range.selectNodeContents(p);
+      for (const r of range.getClientRects()) {
+        if (r.width > 0 && r.height > 0) {
+          rects.push({ right: r.right - textRight, width: r.width });
+        }
+      }
+    }
+    rects.sort((a, b) => b.right - a.right);
+    const columns = [];
+    for (const r of rects) {
+      const col = columns[columns.length - 1];
+      if (col && Math.abs(col.right - r.right) <= 2) {
+        col.sum += r.right; col.count++;
+        col.right = col.sum / col.count;
+      } else {
+        columns.push({ right: r.right, sum: r.right, count: 1 });
+      }
+    }
+    const widths = rects.map((r) => r.width).sort((a, b) => a - b);
+    const glyphW = widths.length ? widths[Math.floor(widths.length / 2)] : 16;
+    return { columns, glyphW };
+  }
 
   function measure() {
     if (!viewport.classList.contains("vertical")) {
-      viewport.style.width = "";
+      viewport.style.setProperty("--reader-mask-left", "0px");
       document.getElementById("page-label").textContent = "";
       document.getElementById("progress-fill").style.width = "100%";
       return;
     }
-    const parentStyle = getComputedStyle(viewport.parentElement);
-    const w = viewport.parentElement.clientWidth
-      - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight);
-    // 1行ぶんの幅（行高＋段落間隔）の整数倍で送り、表示幅もstepに合わせて
-    // 切り取ることで、端に次ページの行の断片が見えないようにする
-    const fs = parseFloat(getComputedStyle(text).fontSize) || 16;
-    const pitch = fs * 2.05;
-    const cols = Math.max(1, Math.floor(w / pitch));
-    step = cols * pitch;
-    viewport.style.width = `${step}px`;
-    pages = Math.max(1, Math.ceil(text.scrollWidth / step));
+    // viewport は全幅。表示幅そのものを基準にページを切る。
+    const availW = viewport.clientWidth;
+    const { columns, glyphW } = measureColumns();
+    if (!columns.length) { pages = 1; page = 0; pageOffsets = [0]; pageMasks = [0]; apply(); return; }
+    // 実際の行送り pitch は隣り合う列の右端の差から測る。
+    // 段落間の空きを挟む差は pitch より大きくなるので、最小の差が pitch。
+    let pitch = Infinity;
+    for (let i = 1; i < columns.length; i++) {
+      const d = columns[i - 1].right - columns[i].right;
+      if (d > glyphW * 0.5 && d < pitch) pitch = d;
+    }
+    if (!Number.isFinite(pitch)) {
+      pitch = parseFloat(getComputedStyle(text).fontSize) * 2.05 || glyphW * 2;
+    }
+    // 行スロット（行高ぶんの帯）の右端。字形はスロット中央にある前提で、
+    // 実測した字形右端に半分の余白を足す。
+    const slotRight = (col) => col.right + (pitch - glyphW) / 2;
+    // 実測した列位置のまま、表示幅 availW に収まる列数で貪欲にページを切る。
+    // 等間隔を仮定しないので、段落間の空きがあっても端の行は切れない。
+    // 1ページ目は冒頭のタイトル（大きめの文字＋間隔）も幅に含めるので、
+    // 本文の最初の行は右端から離れた位置に来て見切れない。
+    const titleEl = document.getElementById("reader-titlepage");
+    const titleRight = titleEl
+      ? titleEl.getBoundingClientRect().right - text.getBoundingClientRect().right
+      : slotRight(columns[0]);
+    pageOffsets = []; pageMasks = [];
+    let s = 0, first = true;
+    while (s < columns.length) {
+      const startRight = first ? titleRight : slotRight(columns[s]);
+      let e = s - 1;
+      while (e + 1 < columns.length
+          && startRight - (slotRight(columns[e + 1]) - pitch) <= availW + 0.5) e++;
+      if (e < s) e = s; // タイトルだけで幅を超える場合も最低1列は載せる
+      const span = startRight - (slotRight(columns[e]) - pitch);
+      pageOffsets.push(-startRight);
+      pageMasks.push(Math.max(0, availW - span));
+      s = e + 1; first = false;
+    }
+    pages = pageOffsets.length;
     page = Math.min(page, pages - 1);
     apply();
   }
   function apply() {
-    // vertical-rl: 内容は右から左へ流れる。次ページは左方向へ送る
-    text.style.transform = `translateX(${page * step}px)`;
+    // vertical-rl: 内容は右から左へ流れる。次ページは左方向へ送る。
+    // viewport は全幅のまま、先頭行のスロット右端を右端に合わせる。
+    // 左端の余り幅だけ紙色で覆い、次ページの行の断片が覗かないようにする。
+    viewport.style.setProperty("--reader-mask-left", `${pageMasks[page]}px`);
+    text.style.transform = `translateX(${pageOffsets[page]}px)`;
     document.getElementById("page-label").textContent = `${page + 1} / ${pages}`;
     document.getElementById("progress-fill").style.width = `${((page + 1) / pages) * 100}%`;
   }
@@ -356,6 +428,10 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
   }));
   window.addEventListener("resize", measure);
   requestAnimationFrame(measure);
+  // Webフォント読込で字形幅が変わった場合に実測し直す
+  if (document.fonts?.ready) document.fonts.ready.then(() => {
+    if (document.body.contains(viewport)) measure();
+  });
 }
 
 async function viewStory(id) {
