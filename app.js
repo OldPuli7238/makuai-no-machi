@@ -304,7 +304,7 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
     // 1行ぶんの幅（行高＋段落間隔）の整数倍で送り、表示幅もstepに合わせて
     // 切り取ることで、端に次ページの行の断片が見えないようにする
     const fs = parseFloat(getComputedStyle(text).fontSize) || 16;
-    const pitch = fs * (2.05 + 1.1);
+    const pitch = fs * 2.05;
     const cols = Math.max(1, Math.floor(w / pitch));
     step = cols * pitch;
     viewport.style.width = `${step}px`;
