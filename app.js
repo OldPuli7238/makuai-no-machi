@@ -1,0 +1,352 @@
+"use strict";
+
+const CHARACTERS = {
+  kazuna:  { name: "外 一名", reading: "ほか・かずな", sym: "×", color: "#c0392b", img: "assets/kazuna-hoka.jpg",
+             profile: "役者・端役専門 ／ 自称29歳 ／ 187cm ／ 8月31日" },
+  tsumugu: { name: "望月 紡", reading: "もちづき・つむぐ", sym: "☾", color: "#3b5bb5", img: "assets/tsumugu-mochizuki.jpg",
+             profile: "劇作家・望月屋の次男 ／ 27歳 ／ 176cm ／ 3月6日" },
+  asaki:   { name: "三角 朝来", reading: "みすみ・あさき", sym: "△", color: "#3f7d4e", img: "assets/asaki-misumi.jpg",
+             profile: "三角薬舗の店主・観客 ／ 34歳 ／ 189cm ／ 3月7日" },
+  sayo:    { name: "四辻 小夜", reading: "よつじ・さよ", sym: "◆", color: "#b03a6b", img: "assets/sayo-yotsuji.jpg",
+             profile: "役者・女形も務める ／ 30歳 ／ 178cm ／ 4月24日" },
+  fumi:    { name: "円居 文", reading: "まどい・ふみ", sym: "○", color: "#3b6ea5", img: "assets/fumi-madoi.jpg",
+             profile: "大学生・古書店勤め／劇作家志望 ／ 20歳 ／ 164.3cm ／ 12月11日" },
+  orihito: { name: "望月 織人", reading: "もちづき・おりひと", sym: "✦", color: "#b9974f", img: "assets/orihito-mochizuki.jpg",
+             profile: "銀灯座の看板役者・望月屋の長男 ／ 32歳 ／ 184cm ／ 5月9日" },
+};
+
+const COUPLES = [
+  { id: "kazuna_tsumugu", work: "『望月紡、外一名。』", members: ["kazuna", "tsumugu"],
+    since: "出会いから一年十か月",
+    desc: "四分の帰り道に、余分な十秒。一名と紡は、楽屋口から煙草屋の角まで一緒に帰る。どちらも、もう少し歩きたい。角まで来ればうまく話せる二人が、昼の待ち合わせ場所をひとつ決めるのに手間取っている。",
+    question: "稽古をしない日にも、誘えるか。",
+    now: "互いに好意を抱く仕事仲間。交際の合意も、最初の口づけも、まだ先。" },
+  { id: "asaki_sayo", work: "『さよなら三角、またきて四角』", members: ["asaki", "sayo"],
+    since: "出会いから四か月",
+    desc: "手紙は終演後。返事は舞台の上。朝来は小夜の出る晩ごとに、見逃した仕草を手紙に書く。小夜のほうも、三列目の七番へ向けて芝居をひとつ変える。客と役者のどちらかが休む日には、その遊びを始める合図がない。",
+    question: "切符を買えない日に、どちらから声を掛けるか。",
+    now: "互いに相手を待ち、互いに相手を観ている。劇場を離れて二人きりで出かけたことはない。" },
+  { id: "fumi_orihito", work: "『ぼくの明星』", members: ["fumi", "orihito"],
+    since: "出会いから七週間",
+    desc: "原稿の余白に、ふたりの時間がある。文は一行書くと織人の声で聞いてみたくなる。織人はもう読み終えた紙を返しそびれている。文が次に欲しいのは、役を引き受けてもらう返事と、食事の約束。二つは別々に訊くつもりだ。",
+    question: "本を閉じたあとにも、向かいに座っていられるか。",
+    now: "憧れはもう文の恋になった。織人は次の一枚と、それを持ってくる青年の両方を待つ。" },
+];
+
+const CP_LABEL = {
+  kazuna_tsumugu: "一名 × 紡", asaki_sayo: "朝来 × 小夜",
+  fumi_orihito: "文 × 織人", all: "六人",
+};
+const CP_SYMBOLS = {
+  kazuna_tsumugu: "× ☾", asaki_sayo: "△ ◆", fumi_orihito: "○ ✦", all: "× ☾ △ ◆ ○ ✦",
+};
+
+const app = document.getElementById("app");
+const cache = {};
+async function loadJSON(name) {
+  if (!cache[name]) {
+    const res = await fetch("data/" + name, { cache: "no-cache" });
+    cache[name] = await res.json();
+  }
+  return cache[name];
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dow = "日月火水木金土"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${y}年${m}月${d}日（${dow}）`;
+}
+function todayJST() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
+}
+
+function sixGrid() {
+  // デスクトップ3列×2行: 上段 一名・朝来・文 / 下段 紡・小夜・織人（各列がCP）
+  // モバイル2列では各行がCPになるよう、DOM順はCP順にしCSSグリッドの自動配置に任せつつ
+  // デスクトップ用に order を指定する
+  const desktopOrder = ["kazuna", "asaki", "fumi", "tsumugu", "sayo", "orihito"];
+  const mobileOrder = ["kazuna", "tsumugu", "asaki", "sayo", "fumi", "orihito"];
+  const figs = mobileOrder.map((key) => {
+    const c = CHARACTERS[key];
+    const order = desktopOrder.indexOf(key) + 1;
+    return `<figure style="--o:${order}">
+      <img src="${c.img}" alt="${esc(c.name)}" loading="lazy">
+      <figcaption><span class="sym" style="color:${c.color}">${c.sym}</span>${esc(c.name)}</figcaption>
+    </figure>`;
+  }).join("");
+  return `<div class="six-grid">${figs}</div>
+  <style>@media (min-width:641px){.six-grid figure{order:var(--o)}}</style>`;
+}
+
+function storyCards(stories) {
+  return `<div class="story-list">${stories.map((s) => `
+    <a class="story-card" href="#/story/${s.id}">
+      <span class="pair">${esc(s.pair)}</span>
+      <h3>${esc(s.title)}</h3>
+      <p>${esc(s.lead)}</p>
+    </a>`).join("")}</div>`;
+}
+
+async function viewHome() {
+  const [ep, st] = await Promise.all([loadJSON("episodes.json"), loadJSON("stories.json")]);
+  const today = todayJST();
+  const todays = [...ep.episodes].reverse().find((e) => e.date <= today);
+  let windowHtml;
+  if (todays) {
+    windowHtml = `<div class="window-card">
+      <div class="window-date">${fmtDate(todays.date)}　朝八時</div>
+      <div class="cp-symbols">${CP_SYMBOLS[todays.cp]}</div>
+      <div class="window-message">「${esc(todays.title)}」</div>
+      <p class="window-note">${CP_LABEL[todays.cp]}</p>
+      <p><a class="btn" href="#/episode/${todays.date}">窓を覗く</a></p>
+    </div>`;
+  } else {
+    const next = ep.schedule[0];
+    const msg = next && next.date === "2027-01-01" ? "窓は、元日の朝に開く。" : "窓は、朝八時に開く。";
+    windowHtml = `<div class="window-card">
+      <div class="cp-symbols">× ☾　△ ◆　○ ✦</div>
+      <div class="window-message">${msg}</div>
+      <p class="window-note">それまでは、はじまりの話と設定資料集をどうぞ。</p>
+    </div>`;
+  }
+  app.innerHTML = `
+    <h1 class="page-title">今日の窓</h1>
+    ${windowHtml}
+    ${sixGrid()}
+    <p class="lead">年の明けた汐待。銀灯座に通う六人の男には、会おうと思えば、仕事の用がひとつくらいすぐ見つかる。問題は、三日後の休演日だ。</p>
+    <h2 class="section-title">はじまりの話</h2>
+    ${storyCards(st.stories)}`;
+}
+
+async function viewArchive() {
+  const [ep, st] = await Promise.all([loadJSON("episodes.json"), loadJSON("stories.json")]);
+  const unlocked = [...ep.episodes].reverse().map((e) => `
+    <li><a href="#/episode/${e.date}">
+      <span class="date">${fmtDate(e.date)}</span>
+      <span class="cp-tag">${CP_SYMBOLS[e.cp]}　${CP_LABEL[e.cp]}</span>
+      <span class="title">「${esc(e.title)}」</span>
+    </a></li>`).join("");
+  const locked = ep.schedule.map((s) => `
+    <li><span class="locked">
+      <span class="date">${fmtDate(s.date)}</span>
+      <span class="cp-tag">${CP_SYMBOLS[s.cp]}　${CP_LABEL[s.cp]}</span>
+      <span class="title">＊＊＊</span>
+    </span></li>`).join("");
+  app.innerHTML = `
+    <h1 class="page-title">アーカイブ</h1>
+    <h2 class="section-title">はじまりの話</h2>
+    ${storyCards(st.stories)}
+    <h2 class="section-title">日替わりの掌編</h2>
+    ${ep.episodes.length ? `<ul class="episode-list">${unlocked}</ul>`
+      : `<p class="lead">まだ開いた窓はありません。</p>`}
+    ${ep.schedule.length ? `<h2 class="section-title">これから開く窓</h2><ul class="episode-list">${locked}</ul>` : ""}`;
+}
+
+async function viewCouples() {
+  const st = await loadJSON("stories.json");
+  const storyByCp = Object.fromEntries(st.stories.map((s) => [s.id, s]));
+  app.innerHTML = `<h1 class="page-title">三組</h1>` + COUPLES.map((cp) => {
+    const [a, b] = cp.members.map((k) => CHARACTERS[k]);
+    const story = storyByCp[cp.id];
+    return `<section class="couple">
+      <div class="couple-head">
+        <div class="work">${esc(cp.work)}</div>
+        <h2>${esc(a.name)} × ${esc(b.name)}</h2>
+        <div class="since">${esc(cp.since)}　／　友達以上、恋人未満</div>
+      </div>
+      <div class="pair-grid">
+        ${[a, b].map((c) => `<figure><img src="${c.img}" alt="${esc(c.name)}" loading="lazy">
+          <figcaption><span style="color:${c.color}">${c.sym}</span> ${esc(c.name)}（${esc(c.reading)}）</figcaption></figure>`).join("")}
+      </div>
+      <p class="profile">${esc(a.name)}　${esc(a.profile)}</p>
+      <p class="profile">${esc(b.name)}　${esc(b.profile)}</p>
+      <p class="desc">${esc(cp.desc)}</p>
+      <p class="desc" style="text-align:center">${esc(cp.question)}</p>
+      <p class="now">${esc(cp.now)}</p>
+      ${story ? `<p class="story-link"><a class="btn" href="#/story/${story.id}">はじまりの話『${esc(story.title)}』を読む</a></p>` : ""}
+    </section>`;
+  }).join("");
+}
+
+/* markdown-lite: 見出し・太字・引用・リスト・段落のみ */
+function mdLite(md) {
+  const lines = md.split("\n");
+  let html = "", list = null, quote = null;
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const closeList = () => { if (list) { html += "</ul>"; list = null; } };
+  const closeQuote = () => { if (quote) { html += "</blockquote>"; quote = null; } };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (!line.trim()) { closeList(); closeQuote(); continue; }
+    let m;
+    if ((m = line.match(/^####\s+(.*)/))) { closeList(); closeQuote(); html += `<h4>${inline(m[1])}</h4>`; }
+    else if ((m = line.match(/^###\s+(.*)/))) { closeList(); closeQuote(); html += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = line.match(/^>\s?(.*)/))) {
+      closeList();
+      if (!quote) { html += "<blockquote>"; quote = true; }
+      html += `<p>${inline(m[1])}</p>`;
+    } else if ((m = line.match(/^[-・]\s+(.*)/))) {
+      closeQuote();
+      if (!list) { html += "<ul>"; list = true; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else if (line.trim() === "---") { closeList(); closeQuote(); html += "<hr>"; }
+    else { closeList(); closeQuote(); html += `<p>${inline(line.trim())}</p>`; }
+  }
+  closeList(); closeQuote();
+  return html;
+}
+
+async function viewSetting() {
+  const data = await loadJSON("setting.json");
+  app.innerHTML = `<h1 class="page-title">設定資料集・開幕篇</h1>
+    <p class="lead">休みの日にも、会えますか。</p>` +
+    data.sections.map((s) => `<section class="paper"><h2>${esc(s.title)}</h2>${mdLite(s.markdown)}</section>`).join("");
+}
+
+/* ---------- リーダー ---------- */
+function paragraphHtml(p) {
+  const t = p.replace(/^\s+/, "");
+  const cls = t.startsWith("「") ? "dialogue" : (t.startsWith("＊") ? "center" : "");
+  return `<p class="${cls}">${esc(t)}</p>`;
+}
+
+function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
+  app.innerHTML = `
+    <a class="back-link" href="${backHref}">← ${esc(backLabel)}</a>
+    <div class="reader-wrap">
+      <div class="reader-head">
+        <div class="pair">${esc(pair)}</div>
+        <h2>${esc(title)}</h2>
+        ${lead ? `<p class="lead">${esc(lead)}</p>` : ""}
+      </div>
+      <div class="reader-tools">
+        <button class="btn on" data-orient="vertical">縦書き</button>
+        <button class="btn" data-orient="horizontal">横書き</button>
+        <button class="btn" data-fs="fs-small">小</button>
+        <button class="btn on" data-fs="fs-medium">中</button>
+        <button class="btn" data-fs="fs-large">大</button>
+      </div>
+      <div class="reader-viewport vertical" id="viewport">
+        <div class="tap-zone left" id="tap-next" title="次へ"></div>
+        <div class="tap-zone right" id="tap-prev" title="前へ"></div>
+        <div class="reader-text fs-medium" id="reader-text">
+          ${paragraphs.map(paragraphHtml).join("")}
+        </div>
+      </div>
+      <div class="reader-nav">
+        <button class="btn" id="btn-prev">前へ</button>
+        <div class="progress"><span id="page-label"></span>
+          <div class="progress-bar"><i id="progress-fill"></i></div></div>
+        <button class="btn" id="btn-next">次へ</button>
+      </div>
+    </div>`;
+
+  const viewport = document.getElementById("viewport");
+  const text = document.getElementById("reader-text");
+  let page = 0, pages = 1;
+
+  function measure() {
+    if (!viewport.classList.contains("vertical")) {
+      document.getElementById("page-label").textContent = "";
+      document.getElementById("progress-fill").style.width = "100%";
+      return;
+    }
+    const w = viewport.clientWidth;
+    pages = Math.max(1, Math.ceil(text.scrollWidth / w));
+    page = Math.min(page, pages - 1);
+    apply();
+  }
+  function apply() {
+    const w = viewport.clientWidth;
+    // vertical-rl: 内容は右から左へ流れる。次ページは左方向へ送る
+    text.style.transform = `translateX(${page * w}px)`;
+    document.getElementById("page-label").textContent = `${page + 1} / ${pages}`;
+    document.getElementById("progress-fill").style.width = `${((page + 1) / pages) * 100}%`;
+  }
+  const next = () => { if (page < pages - 1) { page++; apply(); } };
+  const prev = () => { if (page > 0) { page--; apply(); } };
+  document.getElementById("btn-next").addEventListener("click", next);
+  document.getElementById("btn-prev").addEventListener("click", prev);
+  document.getElementById("tap-next").addEventListener("click", next);
+  document.getElementById("tap-prev").addEventListener("click", prev);
+
+  let wheelLock = false;
+  viewport.addEventListener("wheel", (e) => {
+    if (!viewport.classList.contains("vertical") || wheelLock) return;
+    e.preventDefault();
+    wheelLock = true;
+    setTimeout(() => (wheelLock = false), 350);
+    (e.deltaY > 0 ? next : prev)();
+  }, { passive: false });
+
+  const onKey = (e) => {
+    if (!document.body.contains(viewport)) { document.removeEventListener("keydown", onKey); return; }
+    if (e.key === "ArrowLeft") next();
+    if (e.key === "ArrowRight") prev();
+  };
+  document.addEventListener("keydown", onKey);
+
+  app.querySelectorAll("[data-orient]").forEach((btn) => btn.addEventListener("click", () => {
+    app.querySelectorAll("[data-orient]").forEach((b) => b.classList.toggle("on", b === btn));
+    viewport.className = "reader-viewport " + btn.dataset.orient;
+    if (btn.dataset.orient === "horizontal") text.style.transform = "";
+    requestAnimationFrame(measure);
+  }));
+  app.querySelectorAll("[data-fs]").forEach((btn) => btn.addEventListener("click", () => {
+    app.querySelectorAll("[data-fs]").forEach((b) => b.classList.toggle("on", b === btn));
+    text.className = "reader-text " + btn.dataset.fs;
+    requestAnimationFrame(measure);
+  }));
+  window.addEventListener("resize", measure);
+  requestAnimationFrame(measure);
+}
+
+async function viewStory(id) {
+  const st = await loadJSON("stories.json");
+  const story = st.stories.find((s) => s.id === id);
+  if (!story) { app.innerHTML = `<p class="lead">その話は見つかりませんでした。</p>`; return; }
+  renderReader({
+    pair: story.pair, title: story.title, lead: story.lead,
+    paragraphs: story.paragraphs, backHref: "#/couples", backLabel: "三組へ戻る",
+  });
+}
+
+async function viewEpisode(date) {
+  const ep = await loadJSON("episodes.json");
+  const episode = ep.episodes.find((e) => e.date === date);
+  if (!episode) {
+    app.innerHTML = `<p class="lead">この窓は、まだ開いていません。</p>
+      <p style="text-align:center"><a class="btn" href="#/archive">アーカイブへ</a></p>`;
+    return;
+  }
+  renderReader({
+    pair: `${fmtDate(episode.date)}　${CP_SYMBOLS[episode.cp]}　${CP_LABEL[episode.cp]}`,
+    title: episode.title, lead: "", paragraphs: episode.paragraphs,
+    backHref: "#/archive", backLabel: "アーカイブへ戻る",
+  });
+}
+
+/* ---------- ルーティング ---------- */
+const ROUTES = { "": "home", archive: "archive", couples: "couples", setting: "setting" };
+async function route() {
+  const hash = location.hash.replace(/^#\/?/, "");
+  const [head, arg] = hash.split("/");
+  document.querySelectorAll(".site-nav a").forEach((a) =>
+    a.classList.toggle("active", a.dataset.route === (ROUTES[head] || "")));
+  window.scrollTo(0, 0);
+  try {
+    if (head === "" ) await viewHome();
+    else if (head === "archive") await viewArchive();
+    else if (head === "couples") await viewCouples();
+    else if (head === "setting") await viewSetting();
+    else if (head === "story") await viewStory(arg);
+    else if (head === "episode") await viewEpisode(arg);
+    else await viewHome();
+  } catch (err) {
+    app.innerHTML = `<p class="lead">窓が開きませんでした。少し待って、もう一度どうぞ。</p>`;
+    console.error(err);
+  }
+}
+window.addEventListener("hashchange", route);
+route();
