@@ -291,7 +291,7 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
 
   const viewport = document.getElementById("viewport");
   const text = document.getElementById("reader-text");
-  let page = 0, pages = 1;
+  let page = 0, pages = 1, step = 0;
 
   function measure() {
     if (!viewport.classList.contains("vertical")) {
@@ -300,14 +300,18 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
       return;
     }
     const w = viewport.clientWidth;
-    pages = Math.max(1, Math.ceil(text.scrollWidth / w));
+    // 1行ぶんの幅（行高＋段落間隔）の整数倍で送り、行が見切れないようにする
+    const fs = parseFloat(getComputedStyle(text).fontSize) || 16;
+    const pitch = fs * (2.05 + 1.1);
+    const cols = Math.max(1, Math.floor(w / pitch));
+    step = cols * pitch;
+    pages = Math.max(1, Math.ceil(text.scrollWidth / step));
     page = Math.min(page, pages - 1);
     apply();
   }
   function apply() {
-    const w = viewport.clientWidth;
     // vertical-rl: 内容は右から左へ流れる。次ページは左方向へ送る
-    text.style.transform = `translateX(${page * w}px)`;
+    text.style.transform = `translateX(${page * step}px)`;
     document.getElementById("page-label").textContent = `${page + 1} / ${pages}`;
     document.getElementById("progress-fill").style.width = `${((page + 1) / pages) * 100}%`;
   }
