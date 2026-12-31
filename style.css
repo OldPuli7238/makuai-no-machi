@@ -118,7 +118,7 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .reader-text p.dialogue,.reader-text p.center{text-indent:0}
 .reader-text p.center{text-align:center; letter-spacing:.5em}
 .reader-viewport.vertical .reader-text{writing-mode:vertical-rl; width:max-content; max-width:none; position:absolute; right:0; top:0}
-.reader-viewport.vertical .reader-text p{margin:0 0 0 1.1em}
+.reader-viewport.vertical .reader-text p{margin:0}
 .reader-viewport.horizontal{overflow-y:auto}
 .reader-viewport.horizontal .reader-text{transform:none !important; max-width:36em; margin:0 auto; padding:1.6rem 1rem}
 .fs-small{font-size:.92rem}.fs-medium{font-size:1.05rem}.fs-large{font-size:1.2rem}
