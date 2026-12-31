@@ -147,7 +147,7 @@ async function viewHome() {
     <h1 class="page-title">今日の窓</h1>
     ${windowHtml}
     ${sixGrid()}
-    <p class="lead">年の明けた汐待。銀灯座に通う六人の男には、会おうと思えば、仕事の用がひとつくらいすぐ見つかる。問題は、三日後の休演日だ。</p>
+    <p class="lead">年の明けた汐待。銀灯座に通う六人の男には、会おうと思えば、仕事の用がひとつくらいすぐ見つかる。問題は、年明け最初の休演日だ。</p>
     <h2 class="section-title">はじまりの話</h2>
     ${storyCards(st.stories)}`;
 }
