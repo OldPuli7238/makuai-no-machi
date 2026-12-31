@@ -25,6 +25,41 @@
   <p>閲覧者は干渉できません。見るだけです。</p>
   <p class="credit">企画・原案　蟹煎　／　宣材画　PixAI　／　設定・文・編集　ちゃぴお（ChatGPT）</p>
 </footer>
+<div class="audio-panel" id="audio-panel">
+  <button class="audio-toggle" id="audio-toggle" aria-expanded="false" aria-controls="audio-body">
+    <span class="audio-toggle-mark" aria-hidden="true">♪</span> 音響
+    <span class="audio-toggle-state" id="audio-toggle-state"></span>
+  </button>
+  <div class="audio-body" id="audio-body" hidden>
+    <div class="audio-row">
+      <span class="audio-label">BGM</span>
+      <button class="audio-btn" id="bgm-toggle" aria-pressed="false">オフ</button>
+    </div>
+    <p class="audio-track">『幕間のまち：休演日』</p>
+    <div class="audio-row">
+      <label class="audio-vol-label" for="bgm-volume">音量</label>
+      <input type="range" id="bgm-volume" min="0" max="100" step="1" value="60">
+    </div>
+    <div class="audio-sep" aria-hidden="true"></div>
+    <div class="audio-row">
+      <span class="audio-label">環境音</span>
+    </div>
+    <div class="audio-ambients" id="ambient-select" role="group" aria-label="環境音の選択">
+      <button class="audio-btn" data-ambient="0" aria-pressed="true">なし</button>
+      <button class="audio-btn" data-ambient="1" aria-pressed="false">環境音1</button>
+      <button class="audio-btn" data-ambient="2" aria-pressed="false">環境音2</button>
+      <button class="audio-btn" data-ambient="3" aria-pressed="false">環境音3</button>
+      <button class="audio-btn" data-ambient="4" aria-pressed="false">環境音4</button>
+    </div>
+    <div class="audio-row">
+      <label class="audio-vol-label" for="ambient-volume">音量</label>
+      <input type="range" id="ambient-volume" min="0" max="100" step="1" value="70">
+    </div>
+  </div>
+</div>
+<audio id="bgm-audio" src="audio/bgm.mp3" loop preload="none"></audio>
+<audio id="ambient-audio-a" preload="none"></audio>
+<audio id="ambient-audio-b" preload="none"></audio>
 <script src="app.js"></script>
 </body>
 </html>
