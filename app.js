@@ -387,3 +387,181 @@ async function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+
+/* ---------- 音響（BGM・環境音） ----------
+   audio要素はルート外の固定UIに置くため、ページ移動しても途切れない。
+   初期状態は無音。保存されたオン状態は最初のユーザー操作で再開する。 */
+(function initAudio() {
+  const panel = document.getElementById("audio-panel");
+  if (!panel) return;
+  const toggleBtn = document.getElementById("audio-toggle");
+  const toggleState = document.getElementById("audio-toggle-state");
+  const body = document.getElementById("audio-body");
+  const bgmBtn = document.getElementById("bgm-toggle");
+  const bgmVolInput = document.getElementById("bgm-volume");
+  const ambVolInput = document.getElementById("ambient-volume");
+  const ambButtons = [...document.querySelectorAll("#ambient-select [data-ambient]")];
+  const bgmEl = document.getElementById("bgm-audio");
+  const ambEls = [document.getElementById("ambient-audio-a"),
+                  document.getElementById("ambient-audio-b")];
+
+  const STORE_KEY = "makuai-audio-v1";
+  const state = { bgmOn: false, bgmVol: 0.6, ambSel: 0, ambVol: 0.7 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved) {
+      if (typeof saved.bgmOn === "boolean") state.bgmOn = saved.bgmOn;
+      if (Number.isFinite(saved.bgmVol)) state.bgmVol = Math.min(1, Math.max(0, saved.bgmVol));
+      if (Number.isInteger(saved.ambSel) && saved.ambSel >= 0 && saved.ambSel <= 4) state.ambSel = saved.ambSel;
+      if (Number.isFinite(saved.ambVol)) state.ambVol = Math.min(1, Math.max(0, saved.ambVol));
+    }
+  } catch (e) { /* localStorageが使えない環境では既定値で動く */ }
+  const save = () => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  };
+
+  /* 音量フェード（要素ごとに古いフェードを無効化する） */
+  function fadeTo(el, target, ms, done) {
+    const token = (el._fadeToken = (el._fadeToken || 0) + 1);
+    const from = el.volume;
+    if (ms <= 0 || from === target) { el.volume = target; if (done) done(); return; }
+    const start = performance.now();
+    const step = (now) => {
+      if (el._fadeToken !== token) return;
+      const p = Math.min(1, (now - start) / ms);
+      el.volume = from + (target - from) * p;
+      if (p < 1) requestAnimationFrame(step);
+      else if (done) done();
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- BGM ---------- */
+  let bgmPlaying = false;
+  function startBgm() {
+    bgmEl.volume = 0;
+    const p = bgmEl.play();
+    if (p) p.catch(() => { bgmPlaying = false; syncUi(); });
+    bgmPlaying = true;
+    fadeTo(bgmEl, state.bgmVol, 1500);
+  }
+  function stopBgm() {
+    bgmPlaying = false;
+    fadeTo(bgmEl, 0, 800, () => { if (!bgmPlaying) bgmEl.pause(); });
+  }
+
+  /* ---------- 環境音（2要素クロスフェード） ---------- */
+  let ambActive = 0;        // 再生中の要素の添字
+  let ambCurrent = 0;       // 現在鳴っている環境音番号（0=なし）
+  let ambTransition = false;
+  const CROSSFADE_MS = 2500;
+
+  function crossfadeAmbient(nextSel, ms) {
+    const fromEl = ambEls[ambActive];
+    const toEl = ambEls[1 - ambActive];
+    ambTransition = true;
+    if (nextSel === 0) {
+      fadeTo(fromEl, 0, ms, () => {
+        fromEl.pause(); fromEl.removeAttribute("src"); fromEl.load();
+        ambCurrent = 0; ambTransition = false;
+      });
+      return;
+    }
+    toEl.src = `audio/ambient-${nextSel}.mp3`;
+    toEl.currentTime = 0;
+    toEl.volume = 0;
+    const p = toEl.play();
+    if (p) p.catch(() => {});
+    fadeTo(toEl, state.ambVol, ms);
+    fadeTo(fromEl, 0, ms, () => {
+      fromEl.pause(); fromEl.removeAttribute("src"); fromEl.load();
+    });
+    ambActive = 1 - ambActive;
+    ambCurrent = nextSel;
+    setTimeout(() => { ambTransition = false; }, ms);
+  }
+
+  /* ループ継ぎ目対策: 終端が近づいたら同じ音をもう一方で重ねて渡す */
+  setInterval(() => {
+    if (ambCurrent === 0 || ambTransition) return;
+    const el = ambEls[ambActive];
+    if (!el.duration || el.paused) return;
+    const remain = el.duration - el.currentTime;
+    if (remain <= CROSSFADE_MS / 1000 && el.currentTime > 1) {
+      crossfadeAmbient(ambCurrent, Math.max(300, remain * 1000));
+    }
+  }, 200);
+
+  function applyAmbient() {
+    if (state.ambSel === ambCurrent && !ambTransition) return;
+    crossfadeAmbient(state.ambSel, CROSSFADE_MS);
+  }
+
+  /* ---------- UI同期 ---------- */
+  function syncUi() {
+    bgmBtn.textContent = state.bgmOn ? "オン" : "オフ";
+    bgmBtn.setAttribute("aria-pressed", String(state.bgmOn));
+    bgmBtn.classList.toggle("on", state.bgmOn);
+    ambButtons.forEach((b) => {
+      const sel = Number(b.dataset.ambient) === state.ambSel;
+      b.setAttribute("aria-pressed", String(sel));
+      b.classList.toggle("on", sel);
+    });
+    bgmVolInput.value = Math.round(state.bgmVol * 100);
+    ambVolInput.value = Math.round(state.ambVol * 100);
+    const sounding = [];
+    if (state.bgmOn) sounding.push("BGM");
+    if (state.ambSel > 0) sounding.push(`環境音${state.ambSel}`);
+    toggleState.textContent = sounding.length ? `― ${sounding.join("・")}` : "";
+  }
+
+  /* ---------- 操作 ---------- */
+  toggleBtn.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open;
+    toggleBtn.setAttribute("aria-expanded", String(open));
+    panel.classList.toggle("open", open);
+    if (open) resumeSaved();
+  });
+
+  bgmBtn.addEventListener("click", () => {
+    state.bgmOn = !state.bgmOn;
+    save(); syncUi();
+    if (state.bgmOn) startBgm(); else stopBgm();
+    resumePending = false;
+  });
+
+  bgmVolInput.addEventListener("input", () => {
+    state.bgmVol = bgmVolInput.value / 100;
+    save();
+    if (bgmPlaying) fadeTo(bgmEl, state.bgmVol, 120);
+  });
+
+  ambButtons.forEach((b) => b.addEventListener("click", () => {
+    state.ambSel = Number(b.dataset.ambient);
+    save(); syncUi();
+    applyAmbient();
+    resumePending = false;
+  }));
+
+  ambVolInput.addEventListener("input", () => {
+    state.ambVol = ambVolInput.value / 100;
+    save();
+    if (ambCurrent !== 0 && !ambTransition) fadeTo(ambEls[ambActive], state.ambVol, 120);
+  });
+
+  /* 保存がオンでも自動再生はせず、最初のユーザー操作で再開する */
+  let resumePending = state.bgmOn || state.ambSel > 0;
+  function resumeSaved() {
+    if (!resumePending) return;
+    resumePending = false;
+    if (state.bgmOn && !bgmPlaying) startBgm();
+    if (state.ambSel > 0) applyAmbient();
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!panel.contains(e.target)) resumeSaved();
+  });
+  document.addEventListener("keydown", resumeSaved);
+
+  syncUi();
+})();
