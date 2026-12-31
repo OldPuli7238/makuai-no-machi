@@ -426,18 +426,18 @@ route();
     const from = el.volume;
     if (ms <= 0 || from === target) { el.volume = target; if (done) done(); return; }
     const start = performance.now();
-    const step = (now) => {
-      if (el._fadeToken !== token) return;
-      const p = Math.min(1, (now - start) / ms);
+    const timer = setInterval(() => {
+      if (el._fadeToken !== token) { clearInterval(timer); return; }
+      const p = Math.min(1, (performance.now() - start) / ms);
       el.volume = from + (target - from) * p;
-      if (p < 1) requestAnimationFrame(step);
-      else if (done) done();
-    };
-    requestAnimationFrame(step);
+      if (p >= 1) { clearInterval(timer); if (done) done(); }
+    }, 50);
   }
 
   /* ---------- BGM ---------- */
   let bgmPlaying = false;
+  bgmEl.loop = true;
+  ambEls.forEach((el) => { el.loop = true; });
   function startBgm() {
     bgmEl.volume = 0;
     const p = bgmEl.play();
