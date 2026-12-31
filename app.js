@@ -300,7 +300,9 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
       document.getElementById("progress-fill").style.width = "100%";
       return;
     }
-    const w = viewport.parentElement.clientWidth;
+    const parentStyle = getComputedStyle(viewport.parentElement);
+    const w = viewport.parentElement.clientWidth
+      - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight);
     // 1行ぶんの幅（行高＋段落間隔）の整数倍で送り、表示幅もstepに合わせて
     // 切り取ることで、端に次ページの行の断片が見えないようにする
     const fs = parseFloat(getComputedStyle(text).fontSize) || 16;
