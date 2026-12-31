@@ -295,16 +295,19 @@ function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
 
   function measure() {
     if (!viewport.classList.contains("vertical")) {
+      viewport.style.width = "";
       document.getElementById("page-label").textContent = "";
       document.getElementById("progress-fill").style.width = "100%";
       return;
     }
-    const w = viewport.clientWidth;
-    // 1行ぶんの幅（行高＋段落間隔）の整数倍で送り、行が見切れないようにする
+    const w = viewport.parentElement.clientWidth;
+    // 1行ぶんの幅（行高＋段落間隔）の整数倍で送り、表示幅もstepに合わせて
+    // 切り取ることで、端に次ページの行の断片が見えないようにする
     const fs = parseFloat(getComputedStyle(text).fontSize) || 16;
     const pitch = fs * (2.05 + 1.1);
     const cols = Math.max(1, Math.floor(w / pitch));
     step = cols * pitch;
+    viewport.style.width = `${step}px`;
     pages = Math.max(1, Math.ceil(text.scrollWidth / step));
     page = Math.min(page, pages - 1);
     apply();
@@ -412,6 +415,15 @@ route();
   const toggleState = document.getElementById("audio-toggle-state");
   const body = document.getElementById("audio-body");
   const bgmBtn = document.getElementById("bgm-toggle");
+  const bgmTrackSelect = document.getElementById("bgm-track");
+  const bgmTrackName = document.getElementById("bgm-track-name");
+  const BGM_TRACKS = {
+    "bgm": "幕間のまち：休演日",
+    "bgm-main": "幕間のまち",
+    "bgm-06": "二人の幕間 ― もう一歩、余計に",
+    "bgm-07": "二人の幕間 ― 知らないふり",
+    "bgm-08": "二人の幕間 ― 紙ひとえ",
+  };
   const bgmVolInput = document.getElementById("bgm-volume");
   const ambVolInput = document.getElementById("ambient-volume");
   const ambButtons = [...document.querySelectorAll("#ambient-select [data-ambient]")];
@@ -420,7 +432,7 @@ route();
                   document.getElementById("ambient-audio-b")];
 
   const STORE_KEY = "makuai-audio-v1";
-  const state = { bgmOn: false, bgmVol: 0.6, ambSel: 0, ambVol: 0.7 };
+  const state = { bgmOn: false, bgmVol: 0.6, bgmTrack: "bgm", ambSel: 0, ambVol: 0.7 };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     if (saved) {
@@ -428,6 +440,7 @@ route();
       if (Number.isFinite(saved.bgmVol)) state.bgmVol = Math.min(1, Math.max(0, saved.bgmVol));
       if (Number.isInteger(saved.ambSel) && saved.ambSel >= 0 && saved.ambSel <= 4) state.ambSel = saved.ambSel;
       if (Number.isFinite(saved.ambVol)) state.ambVol = Math.min(1, Math.max(0, saved.ambVol));
+      if (saved.bgmTrack && BGM_TRACKS[saved.bgmTrack]) state.bgmTrack = saved.bgmTrack;
     }
   } catch (e) { /* localStorageが使えない環境では既定値で動く */ }
   const save = () => {
@@ -452,6 +465,25 @@ route();
   let bgmPlaying = false;
   bgmEl.loop = true;
   ambEls.forEach((el) => { el.loop = true; });
+  bgmEl.src = `audio/${state.bgmTrack}.mp3`;
+  function switchBgmTrack(key) {
+    if (!BGM_TRACKS[key] || key === state.bgmTrack && bgmEl.src.includes(`${key}.mp3`)) {
+      state.bgmTrack = key; save(); syncUi(); return;
+    }
+    state.bgmTrack = key; save(); syncUi();
+    if (bgmPlaying) {
+      fadeTo(bgmEl, 0, 600, () => {
+        bgmEl.src = `audio/${key}.mp3`;
+        if (!state.bgmOn) { bgmEl.pause(); return; }
+        bgmEl.volume = 0;
+        const p = bgmEl.play();
+        if (p) p.catch(() => { bgmPlaying = false; syncUi(); });
+        fadeTo(bgmEl, state.bgmVol, 1200);
+      });
+    } else {
+      bgmEl.src = `audio/${key}.mp3`;
+    }
+  }
   function startBgm() {
     bgmEl.volume = 0;
     const p = bgmEl.play();
@@ -521,6 +553,8 @@ route();
       b.setAttribute("aria-pressed", String(sel));
       b.classList.toggle("on", sel);
     });
+    if (bgmTrackSelect) bgmTrackSelect.value = state.bgmTrack;
+    if (bgmTrackName) bgmTrackName.textContent = `『${BGM_TRACKS[state.bgmTrack]}』`;
     bgmVolInput.value = Math.round(state.bgmVol * 100);
     ambVolInput.value = Math.round(state.ambVol * 100);
     const sounding = [];
@@ -543,6 +577,11 @@ route();
     state.bgmOn = !state.bgmOn;
     save(); syncUi();
     if (state.bgmOn) startBgm(); else stopBgm();
+    resumePending = false;
+  });
+
+  if (bgmTrackSelect) bgmTrackSelect.addEventListener("change", () => {
+    switchBgmTrack(bgmTrackSelect.value);
     resumePending = false;
   });
 
