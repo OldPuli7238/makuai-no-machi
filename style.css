@@ -137,7 +137,7 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .hero-art img{width:100%; display:block; border:1px solid var(--gold); outline:1px solid rgba(185,151,79,.45); outline-offset:4px}
 .window-art{margin:0 auto 1.4rem; max-width:340px}
 .window-art img{width:100%; display:block; border:1px solid var(--gold)}
-.cp-mark{margin:0 auto .8rem; width:96px; background:var(--paper); border:1px solid var(--gold); padding:.7rem 0; display:grid; place-items:center}
+.cp-mark{margin:0 auto .8rem; width:96px; padding:.2rem 0; display:grid; place-items:center}
 .cp-mark img{width:76px; display:block}
 
 /* 設定資料集の読みやすさ */
@@ -202,6 +202,6 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .key-art{margin:0 0 1.4rem}
 .key-art img{width:100%; height:auto; display:block; border:1px solid var(--gold); outline:1px solid rgba(185,151,79,.45); outline-offset:4px}
 .story-card{position:relative}
-.story-mark{float:right; width:64px; height:64px; margin:0 0 .4rem .8rem; background:var(--paper); border:1px solid var(--gold); display:grid; place-items:center}
+.story-mark{float:right; width:64px; height:64px; margin:0 0 .4rem .8rem; display:grid; place-items:center}
 .story-mark img{width:50px; height:auto; display:block}
-.ep-mark{width:26px; height:26px; object-fit:contain; background:var(--paper); border:1px solid var(--gold); vertical-align:-7px; padding:2px; box-sizing:border-box}
+.ep-mark{width:30px; height:30px; object-fit:contain; vertical-align:-9px}
