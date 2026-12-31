@@ -161,3 +161,41 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
   .window-art{max-width:260px}
   .paper{font-size:.98rem; line-height:1.9}
 }
+
+/* 音響パネル */
+.audio-panel{
+  position:fixed; right:1rem; bottom:1rem; z-index:50;
+  background:rgba(16,24,46,.92); border:1px solid var(--gold);
+  box-shadow:0 0 0 3px rgba(16,24,46,.6), 0 0 0 4px rgba(185,151,79,.45);
+  color:var(--paper); backdrop-filter:blur(4px);
+  font-size:.9rem; max-width:min(260px, calc(100vw - 2rem));
+}
+.audio-toggle{
+  display:block; width:100%; background:transparent; border:none; cursor:pointer;
+  color:var(--gold-light); font-family:inherit; font-size:.95rem;
+  letter-spacing:.25em; padding:.55rem 1rem; text-align:center;
+}
+.audio-toggle:hover{color:var(--paper)}
+.audio-toggle-mark{letter-spacing:0; margin-right:.2em}
+.audio-toggle-state{letter-spacing:.08em; font-size:.82rem; color:var(--paper2)}
+.audio-body{padding:.4rem 1rem 1rem; border-top:1px solid rgba(185,151,79,.45)}
+.audio-row{display:flex; align-items:center; gap:.7rem; margin-top:.55rem}
+.audio-label{letter-spacing:.3em; color:var(--gold-light); min-width:3.6em}
+.audio-track{margin:.15rem 0 0; font-size:.8rem; color:var(--paper2); letter-spacing:.06em}
+.audio-vol-label{letter-spacing:.2em; font-size:.82rem; color:var(--paper2); min-width:3.6em}
+.audio-sep{border-top:1px solid rgba(185,151,79,.35); margin:.9rem 0 .2rem}
+.audio-ambients{display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.55rem}
+.audio-btn{
+  border:1px solid var(--gold); background:transparent; color:var(--gold-light);
+  font-family:inherit; font-size:.85rem; letter-spacing:.12em;
+  padding:.28rem .7rem; cursor:pointer;
+}
+.audio-btn:hover{background:rgba(185,151,79,.15)}
+.audio-btn.on{background:var(--gold); color:var(--navy)}
+.audio-panel input[type="range"]{
+  flex:1; min-width:0; accent-color:var(--gold); cursor:pointer; height:1.2rem;
+}
+@media (max-width:640px){
+  .audio-panel{right:.6rem; bottom:.6rem; max-width:min(230px, calc(100vw - 1.2rem))}
+  .audio-toggle{padding:.45rem .8rem; font-size:.9rem}
+}
