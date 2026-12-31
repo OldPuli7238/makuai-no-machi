@@ -35,7 +35,14 @@
       <span class="audio-label">BGM</span>
       <button class="audio-btn" id="bgm-toggle" aria-pressed="false">オフ</button>
     </div>
-    <p class="audio-track">『幕間のまち：休演日』</p>
+    <select class="audio-select" id="bgm-track" aria-label="BGMの曲選択">
+      <option value="bgm">幕間のまち：休演日</option>
+      <option value="bgm-main">幕間のまち</option>
+      <option value="bgm-06">二人の幕間 ― もう一歩、余計に</option>
+      <option value="bgm-07">二人の幕間 ― 知らないふり</option>
+      <option value="bgm-08">二人の幕間 ― 紙ひとえ</option>
+    </select>
+    <p class="audio-track" id="bgm-track-name">『幕間のまち：休演日』</p>
     <div class="audio-row">
       <label class="audio-vol-label" for="bgm-volume">音量</label>
       <input type="range" id="bgm-volume" min="0" max="100" step="1" value="60">
