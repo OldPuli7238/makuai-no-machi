@@ -511,7 +511,8 @@ route();
     ambVolInput.value = Math.round(state.ambVol * 100);
     const sounding = [];
     if (state.bgmOn) sounding.push("BGM");
-    if (state.ambSel > 0) sounding.push(`環境音${state.ambSel}`);
+    const ambNames = ["", "雨の汐待", "街の通り", "休演日の銀灯座", "古書店の窓辺"];
+    if (state.ambSel > 0) sounding.push(ambNames[state.ambSel]);
     toggleState.textContent = sounding.length ? `― ${sounding.join("・")}` : "";
   }
 
