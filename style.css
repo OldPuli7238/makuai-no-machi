@@ -113,12 +113,20 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .reader-tools .btn{color:#7a5f24; padding:.3rem 1rem; font-size:.88rem}
 .reader-tools .btn.on{background:var(--gold); color:#fff}
 .reader-viewport{position:relative; margin:0 auto; height:min(68vh,640px); overflow:hidden; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold)}
+/* 左端の余り幅を紙色で覆い、次ページの行の断片が覗かないようにする（viewport自体は全幅） */
+.reader-viewport.vertical::after{content:""; position:absolute; left:0; top:0; bottom:0; width:var(--reader-mask-left,0px); background:var(--paper); z-index:1; pointer-events:none}
+/* 本文冒頭のタイトル。大きめの文字と間隔が、最初の行の余白として働く */
+.reader-titlepage{margin-left:2.4em}
+.reader-titlepage-title{display:block; font-size:1.75rem; letter-spacing:.28em; line-height:1.7}
+.reader-titlepage-pair{display:block; margin-top:1.2em; color:var(--muted); font-size:.9rem; letter-spacing:.18em; line-height:1.9}
+.reader-viewport.horizontal .reader-titlepage{margin:0 0 2.2rem; text-align:center}
+.reader-viewport.horizontal .reader-titlepage-pair{margin-top:.6rem}
 .reader-text{height:100%; padding:1.6rem 0; transition:transform .35s ease}
 .reader-text p{margin:0 0 1em; text-indent:1em; line-height:2.05}
 .reader-text p.dialogue,.reader-text p.center{text-indent:0}
 .reader-text p.center{text-align:center; letter-spacing:.5em}
 .reader-viewport.vertical .reader-text{writing-mode:vertical-rl; width:max-content; max-width:none; position:absolute; right:0; top:0}
-.reader-viewport.vertical .reader-text p{margin:0}
+.reader-viewport.vertical .reader-text p{margin:0 0 0 1.1em}
 .reader-viewport.horizontal{overflow-y:auto}
 .reader-viewport.horizontal .reader-text{transform:none !important; max-width:36em; margin:0 auto; padding:1.6rem 1rem}
 .fs-small{font-size:.92rem}.fs-medium{font-size:1.05rem}.fs-large{font-size:1.2rem}
