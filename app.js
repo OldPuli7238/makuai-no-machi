@@ -53,6 +53,14 @@ const ART = {
   windowHoliday: { src: "assets/window-holiday.webp",
     alt: "小窓の中央に赤い紐で休演日の札が下がっている。" },
 };
+const CP_KEY = {
+  kazuna_tsumugu: { src: "assets/key-kazuna-tsumugu.webp",
+    alt: "雪の夜、干し柿の下がる店先で向き合う紡と一名。" },
+  asaki_sayo: { src: "assets/key-asaki-sayo.webp",
+    alt: "楽屋口の灯りの下、頬杖をつく小夜へ身を寄せる朝来。" },
+  fumi_orihito: { src: "assets/key-fumi-orihito.webp",
+    alt: "夜の戸口で、原稿の一枚を文へ差し出す織人。" },
+};
 const CP_MARK = {
   kazuna_tsumugu: { src: "assets/kazuna-tsumugu.webp", alt: "赤いバツを青い三日月が囲む。" },
   asaki_sayo: { src: "assets/asaki-sayo.webp", alt: "紅色の菱をあしらった白い三角の薬包紙。" },
@@ -100,6 +108,7 @@ function sixGrid() {
 function storyCards(stories) {
   return `<div class="story-list">${stories.map((s) => `
     <a class="story-card" href="#/story/${s.id}">
+      ${CP_MARK[s.id] ? `<span class="story-mark"><img src="${CP_MARK[s.id].src}" alt="" loading="lazy"></span>` : ""}
       <span class="pair">${esc(s.pair)}</span>
       <h3>${esc(s.title)}</h3>
       <p>${esc(s.lead)}</p>
@@ -148,13 +157,13 @@ async function viewArchive() {
   const unlocked = [...ep.episodes].reverse().map((e) => `
     <li><a href="#/episode/${e.date}">
       <span class="date">${fmtDate(e.date)}</span>
-      <span class="cp-tag">${CP_SYMBOLS[e.cp]}　${CP_LABEL[e.cp]}</span>
+      <span class="cp-tag">${CP_MARK[e.cp] ? `<img class="ep-mark" src="${CP_MARK[e.cp].src}" alt="" loading="lazy">` : CP_SYMBOLS[e.cp]}　${CP_LABEL[e.cp]}</span>
       <span class="title">「${esc(e.title)}」</span>
     </a></li>`).join("");
   const locked = ep.schedule.map((s) => `
     <li><span class="locked">
       <span class="date">${fmtDate(s.date)}</span>
-      <span class="cp-tag">${CP_SYMBOLS[s.cp]}　${CP_LABEL[s.cp]}</span>
+      <span class="cp-tag">${CP_MARK[s.cp] ? `<img class="ep-mark" src="${CP_MARK[s.cp].src}" alt="" loading="lazy">` : CP_SYMBOLS[s.cp]}　${CP_LABEL[s.cp]}</span>
       <span class="title">＊＊＊</span>
     </span></li>`).join("");
   app.innerHTML = `
@@ -174,6 +183,7 @@ async function viewCouples() {
     const [a, b] = cp.members.map((k) => CHARACTERS[k]);
     const story = storyByCp[cp.id];
     return `<section class="couple">
+      <figure class="key-art"><img src="${CP_KEY[cp.id].src}" alt="${esc(CP_KEY[cp.id].alt)}" loading="lazy"></figure>
       <div class="couple-head">
         <figure class="cp-mark"><img src="${CP_MARK[cp.id].src}" alt="${esc(CP_MARK[cp.id].alt)}" loading="lazy"></figure>
         <div class="work">${esc(cp.work)}</div>
