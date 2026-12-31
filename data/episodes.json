@@ -1,0 +1,34 @@
+{
+ "generatedAt": "2026-12-31T23:59:44.086423+09:00",
+ "episodes": [],
+ "schedule": [
+  {
+   "date": "2027-01-01",
+   "cp": "kazuna_tsumugu"
+  },
+  {
+   "date": "2027-01-02",
+   "cp": "asaki_sayo"
+  },
+  {
+   "date": "2027-01-03",
+   "cp": "fumi_orihito"
+  },
+  {
+   "date": "2027-01-04",
+   "cp": "all"
+  },
+  {
+   "date": "2027-01-05",
+   "cp": "asaki_sayo"
+  },
+  {
+   "date": "2027-01-06",
+   "cp": "kazuna_tsumugu"
+  },
+  {
+   "date": "2027-01-07",
+   "cp": "all"
+  }
+ ]
+}
