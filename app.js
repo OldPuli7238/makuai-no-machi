@@ -41,6 +41,24 @@ const CP_SYMBOLS = {
   kazuna_tsumugu: "× ☾", asaki_sayo: "△ ◆", fumi_orihito: "○ ✦", all: "× ☾ △ ◆ ○ ✦",
 };
 
+const ART = {
+  shiomachi: { src: "assets/shiomachi-night.webp",
+    alt: "雨上がりの灯町を走る市電。通りの左に銀灯座、右に河口の港が見える。" },
+  gintoza: { src: "assets/gintoza.webp",
+    alt: "三連のアーチ窓と絵看板を照らす銀灯座の灯り。" },
+  windowClosed: { src: "assets/window-closed.webp",
+    alt: "閉じたすり硝子越しにほんのり灯りが見える。" },
+  windowOpen: { src: "assets/window-open.webp",
+    alt: "小窓の向こうに丸椅子が見え、窓台に帳面と包みが置かれている。" },
+  windowHoliday: { src: "assets/window-holiday.webp",
+    alt: "小窓の中央に赤い紐で休演日の札が下がっている。" },
+};
+const CP_MARK = {
+  kazuna_tsumugu: { src: "assets/kazuna-tsumugu.webp", alt: "赤いバツを青い三日月が囲む。" },
+  asaki_sayo: { src: "assets/asaki-sayo.webp", alt: "紅色の菱をあしらった白い三角の薬包紙。" },
+  fumi_orihito: { src: "assets/fumi-orihito.webp", alt: "青鉛筆で描いた丸の中に、金色の四芒星がひとつ。" },
+};
+
 const app = document.getElementById("app");
 const cache = {};
 async function loadJSON(name) {
@@ -92,9 +110,13 @@ async function viewHome() {
   const [ep, st] = await Promise.all([loadJSON("episodes.json"), loadJSON("stories.json")]);
   const today = todayJST();
   const todays = [...ep.episodes].reverse().find((e) => e.date <= today);
+  const isThursday = new Date(today + "T00:00:00Z").getUTCDay() === 4;
+  const windowArt = isThursday ? ART.windowHoliday : (todays ? ART.windowOpen : ART.windowClosed);
+  const windowImg = `<figure class="window-art"><img src="${windowArt.src}" alt="${esc(windowArt.alt)}"></figure>`;
   let windowHtml;
   if (todays) {
     windowHtml = `<div class="window-card">
+      ${windowImg}
       <div class="window-date">${fmtDate(todays.date)}　朝八時</div>
       <div class="cp-symbols">${CP_SYMBOLS[todays.cp]}</div>
       <div class="window-message">「${esc(todays.title)}」</div>
@@ -105,12 +127,14 @@ async function viewHome() {
     const next = ep.schedule[0];
     const msg = next && next.date === "2027-01-01" ? "窓は、元日の朝に開く。" : "窓は、朝八時に開く。";
     windowHtml = `<div class="window-card">
+      ${windowImg}
       <div class="cp-symbols">× ☾　△ ◆　○ ✦</div>
       <div class="window-message">${msg}</div>
       <p class="window-note">それまでは、はじまりの話と設定資料集をどうぞ。</p>
     </div>`;
   }
   app.innerHTML = `
+    <figure class="hero-art"><img src="${ART.shiomachi.src}" alt="${esc(ART.shiomachi.alt)}"></figure>
     <h1 class="page-title">今日の窓</h1>
     ${windowHtml}
     ${sixGrid()}
@@ -151,6 +175,7 @@ async function viewCouples() {
     const story = storyByCp[cp.id];
     return `<section class="couple">
       <div class="couple-head">
+        <figure class="cp-mark"><img src="${CP_MARK[cp.id].src}" alt="${esc(CP_MARK[cp.id].alt)}" loading="lazy"></figure>
         <div class="work">${esc(cp.work)}</div>
         <h2>${esc(a.name)} × ${esc(b.name)}</h2>
         <div class="since">${esc(cp.since)}　／　友達以上、恋人未満</div>
@@ -199,9 +224,18 @@ function mdLite(md) {
 
 async function viewSetting() {
   const data = await loadJSON("setting.json");
+  const toc = data.sections.map((s, i) =>
+    `<li><a href="#/setting" data-scroll="setting-sec-${i}">${esc(s.title)}</a></li>`).join("");
   app.innerHTML = `<h1 class="page-title">設定資料集・開幕篇</h1>
-    <p class="lead">休みの日にも、会えますか。</p>` +
-    data.sections.map((s) => `<section class="paper"><h2>${esc(s.title)}</h2>${mdLite(s.markdown)}</section>`).join("");
+    <figure class="hero-art"><img src="${ART.gintoza.src}" alt="${esc(ART.gintoza.alt)}"></figure>
+    <p class="lead">休みの日にも、会えますか。</p>
+    <nav class="setting-toc" aria-label="設定資料集の目次"><ol>${toc}</ol></nav>` +
+    data.sections.map((s, i) =>
+      `<section class="paper" id="setting-sec-${i}"><h2>${esc(s.title)}</h2>${mdLite(s.markdown)}</section>`).join("");
+  app.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth" });
+  }));
 }
 
 /* ---------- リーダー ---------- */
