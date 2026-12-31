@@ -206,9 +206,12 @@ async function viewSetting() {
 
 /* ---------- リーダー ---------- */
 function paragraphHtml(p) {
-  const t = p.replace(/^\s+/, "");
-  const cls = t.startsWith("「") ? "dialogue" : (t.startsWith("＊") ? "center" : "");
-  return `<p class="${cls}">${esc(t)}</p>`;
+  return p.split("\n").map((line) => {
+    const t = line.replace(/^\s+/, "");
+    if (!t) return "";
+    const cls = t.startsWith("「") ? "dialogue" : (t.startsWith("＊") ? "center" : "");
+    return `<p class="${cls}">${esc(t)}</p>`;
+  }).join("");
 }
 
 function renderReader({ pair, title, lead, paragraphs, backHref, backLabel }) {
