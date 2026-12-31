@@ -131,3 +131,33 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .progress-bar{height:2px; background:var(--paper2); margin-top:.45rem}
 .progress-bar i{display:block; height:100%; background:var(--gold); transition:width .35s ease}
 .back-link{display:inline-block; margin-bottom:1.2rem}
+
+/* 挿絵 */
+.hero-art{margin:0 0 2rem}
+.hero-art img{width:100%; display:block; border:1px solid var(--gold); outline:1px solid rgba(185,151,79,.45); outline-offset:4px}
+.window-art{margin:0 auto 1.4rem; max-width:340px}
+.window-art img{width:100%; display:block; border:1px solid var(--gold)}
+.cp-mark{margin:0 auto 1rem; width:132px; background:var(--paper); border:1px solid var(--gold); padding:.7rem 0; display:grid; place-items:center}
+.cp-mark img{width:104px; display:block}
+
+/* 設定資料集の読みやすさ */
+.setting-toc{max-width:680px; margin:0 auto 2.4rem; border:1px solid rgba(185,151,79,.55); padding:1.1rem 1.6rem; background:var(--navy2)}
+.setting-toc ol{margin:0; padding-left:1.4em; line-height:2.1}
+.setting-toc a{letter-spacing:.08em}
+.paper{max-width:760px; margin-left:auto; margin-right:auto; line-height:1.95; font-size:1.02rem}
+.paper p{margin:0 0 1.15em; text-indent:1em}
+.paper p:first-of-type{text-indent:0}
+.paper strong{color:#6d4f16; font-weight:bold; letter-spacing:.04em}
+.paper h2{font-size:1.35rem; text-align:center; border-bottom:1px solid var(--gold); padding-bottom:.7rem; margin:.2rem 0 1.8rem}
+.paper h2::after{content:""; display:block; width:48px; height:1px; background:var(--gold); margin:.55rem auto 0}
+.paper h3{font-size:1.12rem; color:#5a4517; border-left:3px solid var(--gold); padding-left:.7rem; margin:2.4rem 0 1rem}
+.paper h4{font-size:1.02rem; color:#5a4517; margin:2rem 0 .8rem}
+.paper h4::before{content:"◆ "; color:var(--gold); font-size:.8em}
+.paper ul{margin:.6rem 0 1.4rem; padding-left:1.6em}
+.paper li{margin-bottom:.55em}
+.paper blockquote p{text-indent:0; margin-bottom:.6em}
+.paper hr{border:none; border-top:1px solid rgba(185,151,79,.6); margin:2rem auto; width:60%}
+@media (max-width:640px){
+  .window-art{max-width:260px}
+  .paper{font-size:.98rem; line-height:1.9}
+}
