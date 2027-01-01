@@ -501,6 +501,10 @@ route();
     "bgm-06": "二人の幕間 ― もう一歩、余計に",
     "bgm-07": "二人の幕間 ― 知らないふり",
     "bgm-08": "二人の幕間 ― 紙ひとえ",
+    "bgm-spring": "春、窓を開ける。",
+    "bgm-summer": "夏、市電の終点。",
+    "bgm-autumn": "秋、袖を掴んで。",
+    "bgm-winter": "冬、灯りのある窓。",
   };
   const bgmVolInput = document.getElementById("bgm-volume");
   const ambVolInput = document.getElementById("ambient-volume");
