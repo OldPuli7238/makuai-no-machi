@@ -214,3 +214,44 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .story-mark{float:right; width:64px; height:64px; margin:0 0 .4rem .8rem; display:grid; place-items:center}
 .story-mark img{width:50px; height:auto; display:block}
 .ep-mark{width:30px; height:30px; object-fit:contain; vertical-align:-9px}
+
+/* ===== スマホ表示の調整（375px幅想定・デスクトップには影響しない） ===== */
+@media (max-width:640px){
+  .app{padding:1.4rem .8rem 3rem}
+
+  /* 1. 三組ページの名前キャプション: nowrapをやめ、折り返し許可＋縮小 */
+  .pair-grid figcaption{white-space:normal; font-size:.8rem; letter-spacing:.03em; line-height:1.55; overflow-wrap:anywhere}
+  .six-grid figcaption{font-size:.85rem; letter-spacing:.06em; line-height:1.55}
+
+  /* 6. 今日の窓カード: 日付行の字間・フォントを詰め、カードの余白も縮小 */
+  .window-card{padding:1.7rem 1rem}
+  .window-date{letter-spacing:.1em; font-size:.82rem}
+  .window-message{font-size:1.3rem; letter-spacing:.12em}
+
+  /* 5. 三組キービジュアル: 固定高さで切り取らず、画像の比率どおりに表示 */
+  .key-art img{height:auto; max-height:none}
+
+  /* 4. ナビゲーションと設定資料集の目次: タップ高さ44px程度 */
+  .site-nav{gap:.2rem .9rem}
+  .site-nav a{display:inline-flex; align-items:center; min-height:44px; padding:.25rem .15rem}
+  .setting-toc{padding:.7rem 1.1rem}
+  .setting-toc ol{line-height:1.5}
+  .setting-toc a{display:inline-flex; align-items:center; min-height:44px}
+
+  /* 3. リーダーの操作ボタン: タップ高さ44px程度（折り返し2段可） */
+  .reader-tools{gap:.5rem}
+  .reader-tools .btn{min-height:44px; padding:.4rem .85rem; display:inline-flex; align-items:center; justify-content:center}
+  .reader-nav .btn{min-height:44px; padding:.4rem 1.1rem; display:inline-flex; align-items:center; justify-content:center}
+
+  /* 7. リーダーのメタ情報行: 字間を詰める */
+  .reader-head .pair{letter-spacing:.05em; font-size:.8rem}
+  .reader-head h2{letter-spacing:.08em; font-size:1.28rem}
+  .reader-head .lead{font-size:.88rem}
+
+  /* 2. 音響パネル: 幅・高さを抑え、開いても本文を覆いすぎない（中身は内部スクロール） */
+  .audio-panel{max-width:min(200px, calc(100vw - 1.2rem))}
+  .audio-toggle{min-height:44px}
+  .audio-body{max-height:min(44vh, 300px); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:.3rem .8rem .8rem}
+  .audio-row{gap:.5rem; margin-top:.45rem}
+  .audio-btn{padding:.32rem .6rem}
+}
