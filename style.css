@@ -215,6 +215,21 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .story-mark img{width:50px; height:auto; display:block}
 .ep-mark{width:30px; height:30px; object-fit:contain; vertical-align:-9px}
 
+/* manga: 三組ページの入口（表紙）と縦スクロールのビューア */
+.manga-entry{text-align:center; margin-top:1.6rem}
+.manga-entry a{display:inline-block; color:var(--paper)}
+.manga-entry a:hover{text-decoration:none}
+.manga-entry figure{margin:0 auto .7rem; width:min(240px,62vw)}
+.manga-entry figure img{width:100%; height:auto; display:block; border:1px solid var(--gold); outline:1px solid rgba(185,151,79,.45); outline-offset:4px}
+.manga-entry a:hover figure img{outline-color:var(--gold)}
+.manga-entry-title{letter-spacing:.15em; color:var(--gold-light); font-size:.95rem}
+.manga-head{text-align:center; margin-bottom:1.6rem}
+.manga-head .pair{color:var(--muted); font-size:.85rem; letter-spacing:.15em}
+.manga-head .page-title{margin-bottom:0}
+.manga-pages{max-width:720px; margin:0 auto 2rem}
+.manga-page{margin:0 0 1.6rem}
+.manga-page img{width:100%; height:auto; display:block; border:1px solid var(--gold)}
+
 /* ===== スマホ表示の調整（375px幅想定・デスクトップには影響しない） ===== */
 @media (max-width:640px){
   .app{padding:1.4rem .8rem 3rem}
