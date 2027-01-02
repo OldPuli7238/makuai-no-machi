@@ -75,6 +75,22 @@ const MANGA = {
     alt: "漫画『お直し』の表紙。文と織人の四コマ漫画の1ページ目。" },
 };
 
+/* 日記帳の表紙とインク色（素材同梱READMEの指定どおり） */
+const DIARY_AUTHORS = ["kazuna", "tsumugu", "asaki", "sayo", "fumi", "orihito"];
+const DIARY_COVER = {
+  kazuna: "assets/diary/01-kazuna.webp",
+  tsumugu: "assets/diary/02-tsumugu.webp",
+  asaki: "assets/diary/03-asaki.webp",
+  sayo: "assets/diary/04-sayo.webp",
+  fumi: "assets/diary/05-fumi.webp",
+  orihito: "assets/diary/06-orihito.webp",
+};
+const DIARY_INK = {
+  kazuna: "#302D30", tsumugu: "#203960", asaki: "#21473B",
+  sayo: "#502B49", fumi: "#34537C", orihito: "#684526",
+};
+const DIARY_PAGE_BG = "assets/diary/page.webp";
+
 const app = document.getElementById("app");
 const cache = {};
 async function loadJSON(name) {
@@ -495,16 +511,40 @@ function hourJST() {
   }).format(new Date()));
 }
 
+function diaryWaitText() {
+  // 待機メッセージは本文や内容のヒントを含めない
+  return hourJST() < 22
+    ? "本日の日記は、二十二時に開きます。"
+    : "本日の日記は、まもなく開きます。";
+}
+
+/* 表紙カード。star のときだけ栞を付ける。
+   day が公開済みのときだけリンクにし、未公開なら本文へは辿れない。 */
+function diaryCoverCard(day, author) {
+  const c = CHARACTERS[author];
+  const entry = day ? day.entries.find((e) => e.author === author) : null;
+  const star = !!(day && (day.star === author || (entry && entry.star)));
+  const inner = `
+    <span class="diary-cover-wrap">
+      <img src="${DIARY_COVER[author]}" alt="${esc(c.name)}の日記帳の表紙" loading="lazy">
+      ${star ? `<span class="diary-bookmark" aria-hidden="true"></span>` : ""}
+    </span>
+    <figcaption>
+      <span class="sym" style="color:${c.color}">${c.sym}</span>${esc(c.name)}の日記
+      ${star ? `<span class="diary-star">主役</span>` : ""}
+    </figcaption>`;
+  return day
+    ? `<a class="diary-cover-card" href="#/diary/${day.date}/${author}"><figure>${inner}</figure></a>`
+    : `<div class="diary-cover-card locked"><figure>${inner}</figure></div>`;
+}
+
 async function viewDiary(dateArg) {
   const data = await loadJSON("diaries.json");
   const days = data.days || [];
   const today = todayJST();
   const publishedDates = new Set(days.map((d) => d.date));
   const todayPending = !publishedDates.has(today);
-  // 待機メッセージは本文や内容のヒントを含めない
-  const waitText = hourJST() < 22
-    ? "本日の日記は、二十二時に開きます。"
-    : "本日の日記は、まもなく開きます。";
+  const waitText = diaryWaitText();
 
   if (dateArg && !publishedDates.has(dateArg)) {
     app.innerHTML = `<h1 class="page-title">日記</h1>
@@ -514,25 +554,17 @@ async function viewDiary(dateArg) {
   }
   const day = dateArg ? days.find((d) => d.date === dateArg) : days[days.length - 1];
   if (!day) {
+    // 公開済みの日がまだ無い: 表紙だけ並べ、本文は開けない
+    const covers = DIARY_AUTHORS.map((a) => diaryCoverCard(null, a)).join("");
     app.innerHTML = `<h1 class="page-title">日記</h1>
-      <p class="diary-wait">${todayPending ? waitText : "日記は、二十二時に開きます。"}</p>`;
+      <p class="diary-wait">${todayPending ? waitText : "日記は、二十二時に開きます。"}</p>
+      <div class="diary-covers">${covers}</div>`;
     return;
   }
   const idx = days.indexOf(day);
   const prev = days[idx - 1];
   const next = days[idx + 1];
-  const entries = day.entries.map((e) => {
-    const c = CHARACTERS[e.author];
-    return `<article class="diary-paper diary-${e.author}${e.star ? " star" : ""}">
-      <header class="diary-entry-head">
-        <span class="sym" style="color:${c.color}">${c.sym}</span>
-        <span class="diary-name">${esc(c.name)}</span>
-        <span class="diary-reading">${esc(c.reading)}</span>
-        ${e.star ? `<span class="diary-star">主役</span>` : ""}
-      </header>
-      ${e.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
-    </article>`;
-  }).join("");
+  const covers = DIARY_AUTHORS.map((a) => diaryCoverCard(day, a)).join("");
   const list = [...days].reverse().map((d) =>
     `<li><a href="#/diary/${d.date}"${d.date === day.date ? ` class="on"` : ""}>${fmtDate(d.date)}</a></li>`).join("");
   app.innerHTML = `
@@ -543,16 +575,75 @@ async function viewDiary(dateArg) {
       <div class="diary-date">${fmtDate(day.date)}</div>
       ${next ? `<a class="btn" href="#/diary/${next.date}">次の日 →</a>` : `<span class="diary-nav-spacer"></span>`}
     </div>
-    <div class="diary-entries">${entries}</div>
+    <div class="diary-covers">${covers}</div>
     <h2 class="section-title">日記の一覧</h2>
     <ul class="diary-list">${list}</ul>`;
+}
+
+/* 日記を開く: 左に表紙、右に page.webp の頁（見開き） */
+async function viewDiaryEntry(date, author) {
+  const data = await loadJSON("diaries.json");
+  const days = data.days || [];
+  const today = todayJST();
+  const day = days.find((d) => d.date === date);
+  if (!day) {
+    // 未公開の日は主役も本文も出さない
+    app.innerHTML = `<h1 class="page-title">日記</h1>
+      <p class="diary-wait">${date === today ? diaryWaitText() : "その日の日記は、まだ開いていません。"}</p>
+      <p style="text-align:center"><a class="btn" href="#/diary">日記へ戻る</a></p>`;
+    return;
+  }
+  const entry = day.entries.find((e) => e.author === author);
+  const c = CHARACTERS[author];
+  if (!entry || !c) {
+    app.innerHTML = `<h1 class="page-title">日記</h1>
+      <p class="diary-wait">その帳は見つかりませんでした。</p>
+      <p style="text-align:center"><a class="btn" href="#/diary/${day.date}">表紙の並びへ戻る</a></p>`;
+    return;
+  }
+  const star = day.star === author || !!entry.star;
+  const authorNav = DIARY_AUTHORS.map((a) => {
+    const cc = CHARACTERS[a];
+    return `<a href="#/diary/${day.date}/${a}"${a === author ? ` class="on"` : ""}>
+      <span class="sym" style="color:${cc.color}">${cc.sym}</span>${esc(cc.name)}</a>`;
+  }).join("");
+  app.innerHTML = `
+    <a class="back-link" href="#/diary/${day.date}">← 表紙の並びへ戻る</a>
+    <div class="diary-spread">
+      <div class="diary-spread-cover">
+        <span class="diary-cover-wrap">
+          <img src="${DIARY_COVER[author]}" alt="${esc(c.name)}の日記帳の表紙">
+          ${star ? `<span class="diary-bookmark" aria-hidden="true"></span>` : ""}
+        </span>
+      </div>
+      <article class="diary-page" style="--diary-ink:${DIARY_INK[author]}">
+        ${star ? `<span class="diary-page-bookmark" aria-hidden="true"></span>` : ""}
+        <header class="diary-page-head">
+          <div class="diary-page-date">${fmtDate(day.date)}</div>
+          <div class="diary-page-name">
+            <span class="sym" style="color:${c.color}">${c.sym}</span>
+            <span class="diary-name">${esc(c.name)}</span>
+            <span class="diary-reading">${esc(c.reading)}</span>
+            ${star ? `<span class="diary-star">主役</span>` : ""}
+          </div>
+        </header>
+        <div class="diary-page-body">
+          ${entry.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+        </div>
+      </article>
+    </div>
+    <nav class="diary-author-nav" aria-label="同じ日の他の日記">${authorNav}</nav>
+    <p class="diary-entry-links">
+      <a class="btn" href="#/diary/${day.date}">表紙の並びへ戻る</a>
+      <a class="btn" href="#/diary">日記の一覧へ戻る</a>
+    </p>`;
 }
 
 /* ---------- ルーティング ---------- */
 const ROUTES = { "": "home", archive: "archive", couples: "couples", diary: "diary", setting: "setting" };
 async function route() {
   const hash = location.hash.replace(/^#\/?/, "");
-  const [head, arg] = hash.split("/");
+  const [head, arg, arg2] = hash.split("/");
   document.querySelectorAll(".site-nav a").forEach((a) =>
     a.classList.toggle("active", a.dataset.route === (ROUTES[head] || "")));
   window.scrollTo(0, 0);
@@ -560,7 +651,7 @@ async function route() {
     if (head === "" ) await viewHome();
     else if (head === "archive") await viewArchive();
     else if (head === "couples") await viewCouples();
-    else if (head === "diary") await viewDiary(arg);
+    else if (head === "diary") { if (arg2) await viewDiaryEntry(arg, arg2); else await viewDiary(arg); }
     else if (head === "setting") await viewSetting();
     else if (head === "story") await viewStory(arg);
     else if (head === "manga") await viewManga(arg);
