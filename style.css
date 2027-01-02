@@ -230,51 +230,82 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .manga-page{margin:0 0 1.6rem}
 .manga-page img{width:100%; height:auto; display:block; border:1px solid var(--gold)}
 
-/* diary: 日記タブ。紙面の個性は .diary-<記入者ID> クラスで切り替える
-   （画像素材が届いたら background-image 等をこのクラスに足す） */
+/* diary: 日記タブ。表紙グリッド＋見開き表示。
+   表紙・本文頁の画像は assets/diary/、インク色は --diary-ink で切り替える */
 .diary-wait{text-align:center; color:var(--muted); letter-spacing:.18em; margin:0 auto 1.8rem}
 .diary-nav{display:flex; justify-content:space-between; align-items:center; gap:1rem; max-width:720px; margin:0 auto 1.6rem}
 .diary-nav .btn{white-space:nowrap}
 .diary-nav-spacer{width:7.5rem}
 .diary-date{letter-spacing:.2em; color:var(--gold-light); text-align:center}
-.diary-entries{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:1.5rem}
-.diary-paper{
-  border:1px solid var(--gold); padding:1.5rem clamp(1.1rem,5vw,2.4rem) 1.7rem;
-  line-height:1.95; font-size:1rem;
-}
-.diary-paper.star{outline:1px solid var(--gold); outline-offset:4px}
-.diary-paper p{margin:0 0 .95em}
-.diary-paper p:last-child{margin-bottom:0}
-.diary-entry-head{
-  display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;
-  border-bottom:1px solid rgba(185,151,79,.55); padding-bottom:.5rem; margin-bottom:1.05rem;
-}
-.diary-entry-head .sym{font-size:1.1rem}
-.diary-name{letter-spacing:.15em; font-size:1.05rem}
-.diary-reading{font-size:.82rem; opacity:.65; letter-spacing:.08em}
-.diary-star{
-  margin-left:auto; border:1px solid var(--gold); color:#7a5f24; background:rgba(185,151,79,.12);
-  font-size:.75rem; letter-spacing:.25em; text-indent:.25em; padding:.08rem .6rem; white-space:nowrap;
-}
 .diary-list{list-style:none; margin:0 auto; padding:0; max-width:720px}
 .diary-list li{border-bottom:1px solid rgba(185,151,79,.4)}
 .diary-list a{display:block; padding:.7rem .4rem; color:var(--paper); letter-spacing:.12em}
 .diary-list a.on{color:var(--gold-light)}
-/* 記入者ごとの紙色・インク色・罫線 */
-.diary-kazuna{background:#f6f1de; color:#2f2a26}
-.diary-tsumugu{
-  background-color:#edf0f4; color:#2b3a55;
-  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.95em - 1px), rgba(59,91,181,.22) calc(1.95em - 1px), rgba(59,91,181,.22) 1.95em);
-  background-position:0 .4em;
+.diary-star{
+  display:inline-block; border:1px solid var(--gold); color:var(--gold-light); background:rgba(185,151,79,.12);
+  font-size:.72rem; letter-spacing:.25em; text-indent:.25em; padding:.05rem .55rem; white-space:nowrap; vertical-align:.15em;
 }
-.diary-asaki{background:#f5f5ef; color:#31402f}
-.diary-sayo{background:#f8eeee; color:#55283c}
-.diary-fumi{
-  background-color:#f3edd9; color:#274b63;
-  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.95em - 1px), rgba(122,95,36,.28) calc(1.95em - 1px), rgba(122,95,36,.28) 1.95em);
-  background-position:0 .4em;
+
+/* 表紙グリッド（デスクトップ3列×2行／スマホ2列） */
+.diary-covers{display:grid; grid-template-columns:repeat(3,1fr); gap:1.7rem 1.2rem; max-width:820px; margin:0 auto}
+.diary-cover-card{display:block; padding-top:.8rem; color:var(--paper); text-align:center}
+a.diary-cover-card:hover{text-decoration:none}
+.diary-cover-card figure{margin:0}
+.diary-cover-wrap{position:relative; display:block; max-width:225px; margin:0 auto}
+.diary-cover-wrap img{
+  width:100%; aspect-ratio:2/3; object-fit:cover; display:block;
+  border:1px solid var(--gold); box-shadow:0 4px 14px rgba(0,0,0,.45);
 }
-.diary-orihito{background:#f9f4e4; color:#6e5518}
+a.diary-cover-card:hover .diary-cover-wrap img{outline:1px solid var(--gold-light); outline-offset:4px}
+.diary-cover-card figcaption{margin-top:.6rem; letter-spacing:.12em; font-size:.95rem; line-height:1.6}
+.diary-cover-card figcaption .sym{margin-right:.4em}
+.diary-cover-card.locked{opacity:.8}
+/* 栞: その日の主役の帳だけ、表紙の上端から金のリボンが少しはみ出す */
+.diary-bookmark{
+  position:absolute; top:-.55rem; right:12%; z-index:2;
+  width:1.1rem; height:2.7rem;
+  background:linear-gradient(to bottom, var(--gold-light), var(--gold));
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+
+/* 見開き: 左に表紙、右に page.webp の頁。本文はHTML、罫線はCSS */
+.diary-spread{display:flex; gap:1.4rem; align-items:flex-start; max-width:920px; margin:0 auto 1.6rem}
+.diary-spread-cover{flex:0 0 34%; padding-top:.8rem}
+.diary-spread-cover .diary-cover-wrap{max-width:300px}
+.diary-page{
+  position:relative; flex:1; min-width:0; min-height:30rem;
+  color:var(--diary-ink, #302D30);
+  background-image:url("assets/diary/page.webp"); background-size:100% 100%; background-repeat:no-repeat;
+  border:1px solid var(--gold); box-shadow:0 4px 14px rgba(0,0,0,.35);
+  padding:2.1rem 8% 2.5rem;
+}
+.diary-page-bookmark{
+  position:absolute; top:-.45rem; right:9%; z-index:2;
+  width:.95rem; height:2.3rem;
+  background:linear-gradient(to bottom, var(--gold-light), var(--gold));
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.diary-page-head{border-bottom:1px solid rgba(122,95,36,.4); padding-bottom:.7rem}
+.diary-page-head{border-bottom-color:color-mix(in srgb, var(--diary-ink, #302D30) 35%, transparent)}
+.diary-page-date{font-size:.85rem; letter-spacing:.18em; opacity:.75}
+.diary-page-name{display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap; margin-top:.25rem}
+.diary-page-name .sym{font-size:1.1rem}
+.diary-page-name .diary-star{margin-left:auto; color:#7a5f24}
+.diary-page .diary-name{letter-spacing:.15em; font-size:1.1rem}
+.diary-page .diary-reading{font-size:.82rem; opacity:.65; letter-spacing:.08em}
+.diary-page-body{
+  margin-top:1.2rem; font-size:1rem; line-height:2;
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(2em - 1px), rgba(90,75,50,.28) calc(2em - 1px), rgba(90,75,50,.28) 2em);
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(2em - 1px), color-mix(in srgb, var(--diary-ink, #302D30) 22%, transparent) calc(2em - 1px), color-mix(in srgb, var(--diary-ink, #302D30) 22%, transparent) 2em);
+}
+.diary-page-body p{margin:0 0 2em}
+.diary-page-body p:last-child{margin-bottom:0}
+.diary-author-nav{display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.2rem; max-width:760px; margin:0 auto 1.4rem}
+.diary-author-nav a{color:var(--paper2); letter-spacing:.1em; font-size:.92rem; padding:.2rem .1rem}
+.diary-author-nav a .sym{margin-right:.35em}
+.diary-author-nav a.on{color:var(--gold-light); border-bottom:1px solid var(--gold)}
+.diary-entry-links{text-align:center; display:flex; justify-content:center; gap:.8rem; flex-wrap:wrap; margin:0}
 
 /* ===== スマホ表示の調整（375px幅想定・デスクトップには影響しない） ===== */
 @media (max-width:640px){
@@ -303,6 +334,16 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
   .diary-nav .btn{min-height:44px; padding:.4rem .8rem; display:inline-flex; align-items:center; justify-content:center; letter-spacing:.08em}
   .diary-nav-spacer{width:5.2rem}
   .diary-date{letter-spacing:.08em; font-size:.9rem}
+
+  /* 日記の表紙グリッド: スマホは2列 */
+  .diary-covers{grid-template-columns:repeat(2,1fr); gap:1.3rem .9rem}
+  .diary-cover-card figcaption{font-size:.88rem; letter-spacing:.06em}
+
+  /* 日記の見開き: スマホは縦積み（表紙は小さく上、本文頁が下） */
+  .diary-spread{flex-direction:column; gap:1.1rem}
+  .diary-spread-cover{flex:none; width:min(170px,52vw); margin:0 auto}
+  .diary-page{min-height:24rem; padding:1.6rem 8% 2rem; width:100%}
+  .diary-author-nav a{display:inline-flex; align-items:center; min-height:44px}
 
   /* 3. リーダーの操作ボタン: タップ高さ44px程度（折り返し2段可） */
   .reader-tools{gap:.5rem}
