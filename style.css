@@ -230,6 +230,52 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
 .manga-page{margin:0 0 1.6rem}
 .manga-page img{width:100%; height:auto; display:block; border:1px solid var(--gold)}
 
+/* diary: 日記タブ。紙面の個性は .diary-<記入者ID> クラスで切り替える
+   （画像素材が届いたら background-image 等をこのクラスに足す） */
+.diary-wait{text-align:center; color:var(--muted); letter-spacing:.18em; margin:0 auto 1.8rem}
+.diary-nav{display:flex; justify-content:space-between; align-items:center; gap:1rem; max-width:720px; margin:0 auto 1.6rem}
+.diary-nav .btn{white-space:nowrap}
+.diary-nav-spacer{width:7.5rem}
+.diary-date{letter-spacing:.2em; color:var(--gold-light); text-align:center}
+.diary-entries{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:1.5rem}
+.diary-paper{
+  border:1px solid var(--gold); padding:1.5rem clamp(1.1rem,5vw,2.4rem) 1.7rem;
+  line-height:1.95; font-size:1rem;
+}
+.diary-paper.star{outline:1px solid var(--gold); outline-offset:4px}
+.diary-paper p{margin:0 0 .95em}
+.diary-paper p:last-child{margin-bottom:0}
+.diary-entry-head{
+  display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;
+  border-bottom:1px solid rgba(185,151,79,.55); padding-bottom:.5rem; margin-bottom:1.05rem;
+}
+.diary-entry-head .sym{font-size:1.1rem}
+.diary-name{letter-spacing:.15em; font-size:1.05rem}
+.diary-reading{font-size:.82rem; opacity:.65; letter-spacing:.08em}
+.diary-star{
+  margin-left:auto; border:1px solid var(--gold); color:#7a5f24; background:rgba(185,151,79,.12);
+  font-size:.75rem; letter-spacing:.25em; text-indent:.25em; padding:.08rem .6rem; white-space:nowrap;
+}
+.diary-list{list-style:none; margin:0 auto; padding:0; max-width:720px}
+.diary-list li{border-bottom:1px solid rgba(185,151,79,.4)}
+.diary-list a{display:block; padding:.7rem .4rem; color:var(--paper); letter-spacing:.12em}
+.diary-list a.on{color:var(--gold-light)}
+/* 記入者ごとの紙色・インク色・罫線 */
+.diary-kazuna{background:#f6f1de; color:#2f2a26}
+.diary-tsumugu{
+  background-color:#edf0f4; color:#2b3a55;
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.95em - 1px), rgba(59,91,181,.22) calc(1.95em - 1px), rgba(59,91,181,.22) 1.95em);
+  background-position:0 .4em;
+}
+.diary-asaki{background:#f5f5ef; color:#31402f}
+.diary-sayo{background:#f8eeee; color:#55283c}
+.diary-fumi{
+  background-color:#f3edd9; color:#274b63;
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.95em - 1px), rgba(122,95,36,.28) calc(1.95em - 1px), rgba(122,95,36,.28) 1.95em);
+  background-position:0 .4em;
+}
+.diary-orihito{background:#f9f4e4; color:#6e5518}
+
 /* ===== スマホ表示の調整（375px幅想定・デスクトップには影響しない） ===== */
 @media (max-width:640px){
   .app{padding:1.4rem .8rem 3rem}
@@ -252,6 +298,11 @@ h1.page-title::after{content:""; display:block; width:64px; height:1px; backgrou
   .setting-toc{padding:.7rem 1.1rem}
   .setting-toc ol{line-height:1.5}
   .setting-toc a{display:inline-flex; align-items:center; min-height:44px}
+
+  /* 日記の前日・翌日ボタン: タップ高さ44px程度 */
+  .diary-nav .btn{min-height:44px; padding:.4rem .8rem; display:inline-flex; align-items:center; justify-content:center; letter-spacing:.08em}
+  .diary-nav-spacer{width:5.2rem}
+  .diary-date{letter-spacing:.08em; font-size:.9rem}
 
   /* 3. リーダーの操作ボタン: タップ高さ44px程度（折り返し2段可） */
   .reader-tools{gap:.5rem}
