@@ -488,8 +488,68 @@ async function viewManga(id) {
     <p style="text-align:center"><a class="btn" href="#/couples">三組へ戻る</a></p>`;
 }
 
+/* ---------- 日記 ---------- */
+function hourJST() {
+  return Number(new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tokyo", hour: "2-digit", hourCycle: "h23",
+  }).format(new Date()));
+}
+
+async function viewDiary(dateArg) {
+  const data = await loadJSON("diaries.json");
+  const days = data.days || [];
+  const today = todayJST();
+  const publishedDates = new Set(days.map((d) => d.date));
+  const todayPending = !publishedDates.has(today);
+  // 待機メッセージは本文や内容のヒントを含めない
+  const waitText = hourJST() < 22
+    ? "本日の日記は、二十二時に開きます。"
+    : "本日の日記は、まもなく開きます。";
+
+  if (dateArg && !publishedDates.has(dateArg)) {
+    app.innerHTML = `<h1 class="page-title">日記</h1>
+      <p class="diary-wait">${dateArg === today ? waitText : "その日の日記は、まだ開いていません。"}</p>
+      ${days.length ? `<p style="text-align:center"><a class="btn" href="#/diary">日記へ戻る</a></p>` : ""}`;
+    return;
+  }
+  const day = dateArg ? days.find((d) => d.date === dateArg) : days[days.length - 1];
+  if (!day) {
+    app.innerHTML = `<h1 class="page-title">日記</h1>
+      <p class="diary-wait">${todayPending ? waitText : "日記は、二十二時に開きます。"}</p>`;
+    return;
+  }
+  const idx = days.indexOf(day);
+  const prev = days[idx - 1];
+  const next = days[idx + 1];
+  const entries = day.entries.map((e) => {
+    const c = CHARACTERS[e.author];
+    return `<article class="diary-paper diary-${e.author}${e.star ? " star" : ""}">
+      <header class="diary-entry-head">
+        <span class="sym" style="color:${c.color}">${c.sym}</span>
+        <span class="diary-name">${esc(c.name)}</span>
+        <span class="diary-reading">${esc(c.reading)}</span>
+        ${e.star ? `<span class="diary-star">主役</span>` : ""}
+      </header>
+      ${e.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+    </article>`;
+  }).join("");
+  const list = [...days].reverse().map((d) =>
+    `<li><a href="#/diary/${d.date}"${d.date === day.date ? ` class="on"` : ""}>${fmtDate(d.date)}</a></li>`).join("");
+  app.innerHTML = `
+    <h1 class="page-title">日記</h1>
+    ${!dateArg && todayPending ? `<p class="diary-wait">${waitText}</p>` : ""}
+    <div class="diary-nav">
+      ${prev ? `<a class="btn" href="#/diary/${prev.date}">← 前の日</a>` : `<span class="diary-nav-spacer"></span>`}
+      <div class="diary-date">${fmtDate(day.date)}</div>
+      ${next ? `<a class="btn" href="#/diary/${next.date}">次の日 →</a>` : `<span class="diary-nav-spacer"></span>`}
+    </div>
+    <div class="diary-entries">${entries}</div>
+    <h2 class="section-title">日記の一覧</h2>
+    <ul class="diary-list">${list}</ul>`;
+}
+
 /* ---------- ルーティング ---------- */
-const ROUTES = { "": "home", archive: "archive", couples: "couples", setting: "setting" };
+const ROUTES = { "": "home", archive: "archive", couples: "couples", diary: "diary", setting: "setting" };
 async function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [head, arg] = hash.split("/");
@@ -500,6 +560,7 @@ async function route() {
     if (head === "" ) await viewHome();
     else if (head === "archive") await viewArchive();
     else if (head === "couples") await viewCouples();
+    else if (head === "diary") await viewDiary(arg);
     else if (head === "setting") await viewSetting();
     else if (head === "story") await viewStory(arg);
     else if (head === "manga") await viewManga(arg);
