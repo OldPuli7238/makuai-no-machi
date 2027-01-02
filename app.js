@@ -66,6 +66,14 @@ const CP_MARK = {
   asaki_sayo: { src: "assets/asaki-sayo.webp", alt: "紅色の菱をあしらった白い三角の薬包紙。" },
   fumi_orihito: { src: "assets/fumi-orihito.webp", alt: "青鉛筆で描いた丸の中に、金色の四芒星がひとつ。" },
 };
+const MANGA = {
+  kazuna_tsumugu: { title: "呼ぶと来る机", slug: "kazuna-tsumugu", pages: 4,
+    alt: "漫画『呼ぶと来る机』の表紙。一名と紡の四コマ漫画の1ページ目。" },
+  asaki_sayo: { title: "ひとりぶんの拍手", slug: "asaki-sayo", pages: 4,
+    alt: "漫画『ひとりぶんの拍手』の表紙。朝来と小夜の四コマ漫画の1ページ目。" },
+  fumi_orihito: { title: "お直し", slug: "fumi-orihito", pages: 4,
+    alt: "漫画『お直し』の表紙。文と織人の四コマ漫画の1ページ目。" },
+};
 
 const app = document.getElementById("app");
 const cache = {};
@@ -200,6 +208,12 @@ async function viewCouples() {
       <p class="desc" style="text-align:center">${esc(cp.question)}</p>
       <p class="now">${esc(cp.now)}</p>
       ${story ? `<p class="story-link"><a class="btn" href="#/story/${story.id}">はじまりの話『${esc(story.title)}』を読む</a></p>` : ""}
+      ${MANGA[cp.id] ? `<div class="manga-entry">
+        <a href="#/manga/${cp.id}">
+          <figure><img src="assets/manga/manga-${MANGA[cp.id].slug}-1.webp" alt="${esc(MANGA[cp.id].alt)}" loading="lazy"></figure>
+          <span class="manga-entry-title">漫画『${esc(MANGA[cp.id].title)}』（全${MANGA[cp.id].pages}ページ）</span>
+        </a>
+      </div>` : ""}
     </section>`;
   }).join("");
 }
@@ -459,6 +473,21 @@ async function viewEpisode(date) {
   });
 }
 
+async function viewManga(id) {
+  const manga = MANGA[id];
+  if (!manga) { app.innerHTML = `<p class="lead">その漫画は見つかりませんでした。</p>`; return; }
+  const pages = Array.from({ length: manga.pages }, (_, i) => i + 1).map((n) => `
+    <figure class="manga-page"><img src="assets/manga/manga-${manga.slug}-${n}.webp"
+      alt="漫画『${esc(manga.title)}』 ${n}ページ目" loading="lazy"></figure>`).join("");
+  app.innerHTML = `
+    <div class="manga-head">
+      <div class="pair">${esc(CP_SYMBOLS[id])}　${esc(CP_LABEL[id])}</div>
+      <h1 class="page-title">『${esc(manga.title)}』</h1>
+    </div>
+    <div class="manga-pages">${pages}</div>
+    <p style="text-align:center"><a class="btn" href="#/couples">三組へ戻る</a></p>`;
+}
+
 /* ---------- ルーティング ---------- */
 const ROUTES = { "": "home", archive: "archive", couples: "couples", setting: "setting" };
 async function route() {
@@ -473,6 +502,7 @@ async function route() {
     else if (head === "couples") await viewCouples();
     else if (head === "setting") await viewSetting();
     else if (head === "story") await viewStory(arg);
+    else if (head === "manga") await viewManga(arg);
     else if (head === "episode") await viewEpisode(arg);
     else await viewHome();
   } catch (err) {
